@@ -22,11 +22,12 @@ export function verifyPassword(password: string, stored: string): boolean {
 
 export async function createSession(userId: string) {
   const id = randomBytes(24).toString("hex");
-  run("INSERT INTO sessions (id, user_id, created_at) VALUES (?, ?, ?)", id, userId, now());
+  await run("INSERT INTO sessions (id, user_id, created_at) VALUES (?, ?, ?)", id, userId, now());
   const jar = await cookies();
   jar.set(COOKIE, id, {
     httpOnly: true,
     sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
     path: "/",
     maxAge: 60 * 60 * 24 * 30,
   });
@@ -35,7 +36,7 @@ export async function createSession(userId: string) {
 export async function destroySession() {
   const jar = await cookies();
   const id = jar.get(COOKIE)?.value;
-  if (id) run("DELETE FROM sessions WHERE id = ?", id);
+  if (id) await run("DELETE FROM sessions WHERE id = ?", id);
   jar.delete(COOKIE);
 }
 
@@ -43,7 +44,7 @@ export async function currentUser(): Promise<User | null> {
   const jar = await cookies();
   const id = jar.get(COOKIE)?.value;
   if (!id) return null;
-  const row = one<User>(
+  const row = await one<User>(
     `SELECT u.id, u.handle, u.bio, u.created_at
        FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.id = ?`,
@@ -58,37 +59,47 @@ export async function requireUser(): Promise<User> {
   return u;
 }
 
-export function createUser(handle: string, password: string, bio = ""): User {
+export async function createUser(handle: string, password: string, bio = ""): Promise<User> {
   const clean = handle.trim().toLowerCase();
   if (!/^[a-z0-9._-]{2,24}$/.test(clean)) {
     throw new Error("Handles use 2–24 characters: letters, numbers, dot, dash, underscore.");
   }
   if (password.length < 8) throw new Error("Passwords need at least 8 characters.");
-  if (one("SELECT id FROM users WHERE handle = ?", clean)) {
+  if (await one("SELECT id FROM users WHERE handle = ?", clean)) {
     throw new Error("That handle is taken.");
   }
   const id = uid();
-  run(
+  const ts = now();
+  await run(
     "INSERT INTO users (id, handle, password_hash, bio, created_at) VALUES (?, ?, ?, ?, ?)",
     id,
     clean,
     hashPassword(password),
     bio,
-    now(),
+    ts,
   );
-  return { id, handle: clean, bio, created_at: now() };
+  return { id, handle: clean, bio, created_at: ts };
 }
 
-export function userByHandle(handle: string): User | undefined {
-  return one<User>("SELECT id, handle, bio, created_at FROM users WHERE handle = ?", handle.toLowerCase());
-}
-
-export function isFollowing(followerId: string, followeeId: string): boolean {
-  return !!one("SELECT 1 FROM follows WHERE follower_id = ? AND followee_id = ?", followerId, followeeId);
-}
-
-export function followingIds(userId: string): string[] {
-  return all<{ followee_id: string }>("SELECT followee_id FROM follows WHERE follower_id = ?", userId).map(
-    (r) => r.followee_id,
+export async function userByHandle(handle: string): Promise<User | undefined> {
+  return one<User>(
+    "SELECT id, handle, bio, created_at FROM users WHERE handle = ?",
+    handle.toLowerCase(),
   );
+}
+
+export async function isFollowing(followerId: string, followeeId: string): Promise<boolean> {
+  return !!(await one(
+    "SELECT 1 FROM follows WHERE follower_id = ? AND followee_id = ?",
+    followerId,
+    followeeId,
+  ));
+}
+
+export async function followingIds(userId: string): Promise<string[]> {
+  const rows = await all<{ followee_id: string }>(
+    "SELECT followee_id FROM follows WHERE follower_id = ?",
+    userId,
+  );
+  return rows.map((r) => r.followee_id);
 }

@@ -20,19 +20,19 @@ import { ChaptersMenu } from "@/components/chapters-menu";
 
 export default async function StoryPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const post = postById(id);
+  const post = await postById(id);
   if (!post) notFound();
 
   const me = await currentUser();
   if (post.visibility === "draft" && post.author_id !== me?.id) notFound();
 
   const now = Date.now();
-  const tags = tagsFor(post.id);
-  const counts = reactionCounts(post.id);
-  const mine = me ? myReactions(post.id, me.id) : [];
-  const { prev, next } = seriesNeighbours(post);
-  const chapters = post.series_id ? seriesChapters(post.series_id) : [];
-  const roots = post.comments_enabled ? commentTree(post.id) : [];
+  const tags = await tagsFor(post.id);
+  const counts = await reactionCounts(post.id);
+  const mine = me ? await myReactions(post.id, me.id) : [];
+  const { prev, next } = await seriesNeighbours(post);
+  const chapters = post.series_id ? await seriesChapters(post.series_id) : [];
+  const roots = post.comments_enabled ? await commentTree(post.id) : [];
   const total = post.comment_count;
 
   return (

@@ -41,7 +41,7 @@ export type FeedOptions = {
   limit?: number;
 };
 
-export function feed(opts: FeedOptions = {}): PostRow[] {
+export async function feed(opts: FeedOptions = {}): Promise<PostRow[]> {
   const { sort = "latest", genre, tag, length = "any", authorIds = null, limit = 40 } = opts;
   const where: string[] = ["p.visibility = 'public'", "p.published_at IS NOT NULL"];
   const params: unknown[] = [];
@@ -75,11 +75,11 @@ export function feed(opts: FeedOptions = {}): PostRow[] {
   );
 }
 
-export function postById(id: string): PostRow | undefined {
+export async function postById(id: string): Promise<PostRow | undefined> {
   return one<PostRow>(`${POST_SELECT} WHERE p.id = ?`, id);
 }
 
-export function postsByAuthor(authorId: string, includePrivate: boolean): PostRow[] {
+export async function postsByAuthor(authorId: string, includePrivate: boolean): Promise<PostRow[]> {
   const filter = includePrivate ? "" : " AND p.visibility = 'public' AND p.published_at IS NOT NULL";
   return all<PostRow>(
     `${POST_SELECT} WHERE p.author_id = ?${filter} ORDER BY COALESCE(p.published_at, p.created_at) DESC`,
@@ -87,16 +87,18 @@ export function postsByAuthor(authorId: string, includePrivate: boolean): PostRo
   );
 }
 
-export function tagsFor(postId: string): string[] {
-  return all<{ tag: string }>("SELECT tag FROM post_tags WHERE post_id = ? ORDER BY tag", postId).map(
-    (r) => r.tag,
+export async function tagsFor(postId: string): Promise<string[]> {
+  const rows = await all<{ tag: string }>(
+    "SELECT tag FROM post_tags WHERE post_id = ? ORDER BY tag",
+    postId,
   );
+  return rows.map((r) => r.tag);
 }
 
-export function tagsForMany(postIds: string[]): Map<string, string[]> {
+export async function tagsForMany(postIds: string[]): Promise<Map<string, string[]>> {
   const map = new Map<string, string[]>();
   if (!postIds.length) return map;
-  const rows = all<{ post_id: string; tag: string }>(
+  const rows = await all<{ post_id: string; tag: string }>(
     `SELECT post_id, tag FROM post_tags WHERE post_id IN (${postIds.map(() => "?").join(",")}) ORDER BY tag`,
     ...postIds,
   );
@@ -108,7 +110,7 @@ export function tagsForMany(postIds: string[]): Map<string, string[]> {
   return map;
 }
 
-export function trendingTags(limit = 8): { tag: string; n: number }[] {
+export async function trendingTags(limit = 8): Promise<{ tag: string; n: number }[]> {
   return all<{ tag: string; n: number }>(
     `SELECT t.tag, COUNT(*) AS n
        FROM post_tags t
@@ -133,8 +135,8 @@ export type CommentRow = {
 
 export type CommentNode = CommentRow & { children: CommentNode[] };
 
-export function commentTree(postId: string): CommentNode[] {
-  const rows = all<CommentRow>(
+export async function commentTree(postId: string): Promise<CommentNode[]> {
+  const rows = await all<CommentRow>(
     `SELECT c.*, u.handle
        FROM comments c JOIN users u ON u.id = c.author_id
       WHERE c.post_id = ?
@@ -152,66 +154,71 @@ export function commentTree(postId: string): CommentNode[] {
   return roots;
 }
 
-export function reactionCounts(postId: string): Record<string, number> {
-  const rows = all<{ kind: string; n: number }>(
+export async function reactionCounts(postId: string): Promise<Record<string, number>> {
+  const rows = await all<{ kind: string; n: number }>(
     "SELECT kind, COUNT(*) AS n FROM reactions WHERE post_id = ? GROUP BY kind",
     postId,
   );
   return Object.fromEntries(rows.map((r) => [r.kind, r.n]));
 }
 
-export function myReactions(postId: string, userId: string): string[] {
-  return all<{ kind: string }>(
+export async function myReactions(postId: string, userId: string): Promise<string[]> {
+  const rows = await all<{ kind: string }>(
     "SELECT kind FROM reactions WHERE post_id = ? AND user_id = ?",
     postId,
     userId,
-  ).map((r) => r.kind);
+  );
+  return rows.map((r) => r.kind);
 }
 
-export function seriesNeighbours(post: PostRow): { prev: PostRow | null; next: PostRow | null } {
+export async function seriesNeighbours(
+  post: PostRow,
+): Promise<{ prev: PostRow | null; next: PostRow | null }> {
   if (!post.series_id || post.part_no == null) return { prev: null, next: null };
   const prev =
-    one<PostRow>(
+    (await one<PostRow>(
       `${POST_SELECT} WHERE p.series_id = ? AND p.part_no < ? AND p.visibility = 'public'
        ORDER BY p.part_no DESC LIMIT 1`,
       post.series_id,
       post.part_no,
-    ) ?? null;
+    )) ?? null;
   const next =
-    one<PostRow>(
+    (await one<PostRow>(
       `${POST_SELECT} WHERE p.series_id = ? AND p.part_no > ? AND p.visibility = 'public'
        ORDER BY p.part_no ASC LIMIT 1`,
       post.series_id,
       post.part_no,
-    ) ?? null;
+    )) ?? null;
   return { prev, next };
 }
 
-export function seriesChapters(seriesId: string): PostRow[] {
+export async function seriesChapters(seriesId: string): Promise<PostRow[]> {
   return all<PostRow>(
     `${POST_SELECT} WHERE p.series_id = ? AND p.visibility = 'public' ORDER BY p.part_no ASC`,
     seriesId,
   );
 }
 
-export function authorStats(authorId: string) {
-  const followers =
-    one<{ n: number }>("SELECT COUNT(*) AS n FROM follows WHERE followee_id = ?", authorId)?.n ?? 0;
-  const row = one<{ words: number; pieces: number }>(
+export async function authorStats(authorId: string) {
+  const followers = await one<{ n: number }>(
+    "SELECT COUNT(*) AS n FROM follows WHERE followee_id = ?",
+    authorId,
+  );
+  const row = await one<{ words: number; pieces: number }>(
     `SELECT COALESCE(SUM(word_count), 0) AS words, COUNT(*) AS pieces
        FROM posts WHERE author_id = ? AND visibility = 'public'`,
     authorId,
   );
-  return { followers, words: row?.words ?? 0, pieces: row?.pieces ?? 0 };
+  return { followers: followers?.n ?? 0, words: row?.words ?? 0, pieces: row?.pieces ?? 0 };
 }
 
 export type ActivityItem = { text: string; sub: string; ts: number };
 
-export function recentActivity(userId: string | null, limit = 5): ActivityItem[] {
+export async function recentActivity(userId: string | null, limit = 5): Promise<ActivityItem[]> {
   const items: ActivityItem[] = [];
 
   if (userId) {
-    const replies = all<{ handle: string; title: string; post_id: string; created_at: number }>(
+    const replies = await all<{ handle: string; title: string; post_id: string; created_at: number }>(
       `SELECT u.handle, p.title, p.id AS post_id, c.created_at
          FROM comments c
          JOIN posts p ON p.id = c.post_id
@@ -225,7 +232,7 @@ export function recentActivity(userId: string | null, limit = 5): ActivityItem[]
     for (const r of replies) {
       items.push({ text: `${r.handle} replied to you`, sub: `on ${r.title}`, ts: r.created_at });
     }
-    const followers = all<{ handle: string; created_at: number }>(
+    const followers = await all<{ handle: string; created_at: number }>(
       `SELECT u.handle, f.created_at
          FROM follows f JOIN users u ON u.id = f.follower_id
         WHERE f.followee_id = ? ORDER BY f.created_at DESC LIMIT ?`,
@@ -237,7 +244,12 @@ export function recentActivity(userId: string | null, limit = 5): ActivityItem[]
     }
   }
 
-  const published = all<{ handle: string; title: string; series_title: string | null; published_at: number }>(
+  const published = await all<{
+    handle: string;
+    title: string;
+    series_title: string | null;
+    published_at: number;
+  }>(
     `SELECT u.handle, p.title, s.title AS series_title, p.published_at
        FROM posts p
        JOIN users u ON u.id = p.author_id

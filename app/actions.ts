@@ -23,16 +23,16 @@ export async function signUp(_prev: ActionState, form: FormData): Promise<Action
   const bio = String(form.get("bio") ?? "");
   let userId: string;
   try {
-    const user = createUser(handle, password, bio);
+    const user = await createUser(handle, password, bio);
     userId = user.id;
   } catch (e) {
     return { error: e instanceof Error ? e.message : "Could not create that account." };
   }
   // Every writer gets a desk to work at from the moment they join.
   const projectId = uid();
-  run("INSERT INTO projects (id, owner_id, title, created_at) VALUES (?, ?, ?, ?)",
+  await run("INSERT INTO projects (id, owner_id, title, created_at) VALUES (?, ?, ?, ?)",
     projectId, userId, "Untitled project", now());
-  run(
+  await run(
     `INSERT INTO docs (id, project_id, parent_id, title, body, position, is_note, created_at, updated_at)
      VALUES (?, ?, NULL, ?, '', 0, 0, ?, ?)`,
     uid(), projectId, "Untitled", now(), now(),
@@ -44,7 +44,7 @@ export async function signUp(_prev: ActionState, form: FormData): Promise<Action
 export async function signIn(_prev: ActionState, form: FormData): Promise<ActionState> {
   const handle = String(form.get("handle") ?? "").trim().toLowerCase();
   const password = String(form.get("password") ?? "");
-  const row = one<{ id: string; password_hash: string }>(
+  const row = await one<{ id: string; password_hash: string }>(
     "SELECT id, password_hash FROM users WHERE handle = ?",
     handle,
   );
@@ -65,11 +65,13 @@ export async function signOut() {
 export async function toggleFollow(followeeId: string, path: string) {
   const me = await currentUser();
   if (!me || me.id === followeeId) return;
-  const existing = one("SELECT 1 FROM follows WHERE follower_id = ? AND followee_id = ?", me.id, followeeId);
+  const existing = await one(
+    "SELECT 1 FROM follows WHERE follower_id = ? AND followee_id = ?", me.id, followeeId,
+  );
   if (existing) {
-    run("DELETE FROM follows WHERE follower_id = ? AND followee_id = ?", me.id, followeeId);
+    await run("DELETE FROM follows WHERE follower_id = ? AND followee_id = ?", me.id, followeeId);
   } else {
-    run("INSERT INTO follows (follower_id, followee_id, created_at) VALUES (?, ?, ?)",
+    await run("INSERT INTO follows (follower_id, followee_id, created_at) VALUES (?, ?, ?)",
       me.id, followeeId, now());
   }
   revalidatePath(path);
@@ -78,14 +80,15 @@ export async function toggleFollow(followeeId: string, path: string) {
 export async function toggleReaction(postId: string, kind: string, path: string) {
   const me = await currentUser();
   if (!me) return;
-  const existing = one(
+  const existing = await one(
     "SELECT 1 FROM reactions WHERE post_id = ? AND user_id = ? AND kind = ?",
     postId, me.id, kind,
   );
   if (existing) {
-    run("DELETE FROM reactions WHERE post_id = ? AND user_id = ? AND kind = ?", postId, me.id, kind);
+    await run("DELETE FROM reactions WHERE post_id = ? AND user_id = ? AND kind = ?",
+      postId, me.id, kind);
   } else {
-    run("INSERT INTO reactions (post_id, user_id, kind) VALUES (?, ?, ?)", postId, me.id, kind);
+    await run("INSERT INTO reactions (post_id, user_id, kind) VALUES (?, ?, ?)", postId, me.id, kind);
   }
   revalidatePath(path);
 }
@@ -99,11 +102,13 @@ export async function addComment(_prev: ActionState, form: FormData): Promise<Ac
   const body = String(form.get("body") ?? "").trim();
   if (!body) return { error: "Write something first." };
 
-  const post = one<{ comments_enabled: number }>("SELECT comments_enabled FROM posts WHERE id = ?", postId);
+  const post = await one<{ comments_enabled: number }>(
+    "SELECT comments_enabled FROM posts WHERE id = ?", postId,
+  );
   if (!post) return { error: "That piece no longer exists." };
   if (!post.comments_enabled) return { error: "The author has comments closed on this piece." };
 
-  run(
+  await run(
     "INSERT INTO comments (id, post_id, author_id, parent_id, body, created_at) VALUES (?, ?, ?, ?, ?, ?)",
     uid(), postId, me.id, parentId, body, now(),
   );
@@ -115,9 +120,11 @@ export async function addComment(_prev: ActionState, form: FormData): Promise<Ac
 export async function deleteComment(commentId: string, postId: string) {
   const me = await currentUser();
   if (!me) return;
-  const row = one<{ author_id: string }>("SELECT author_id FROM comments WHERE id = ?", commentId);
+  const row = await one<{ author_id: string }>(
+    "SELECT author_id FROM comments WHERE id = ?", commentId,
+  );
   if (!row || row.author_id !== me.id) return;
-  run("DELETE FROM comments WHERE id = ?", commentId);
+  await run("DELETE FROM comments WHERE id = ?", commentId);
   revalidatePath(`/s/${postId}`);
   revalidatePath(`/s/${postId}/comments`);
 }
@@ -155,14 +162,14 @@ export async function publishPost(_prev: ActionState, form: FormData): Promise<A
 
   if (seriesChoice === "__new" && newSeriesTitle) {
     seriesId = uid();
-    run("INSERT INTO series (id, author_id, title, created_at) VALUES (?, ?, ?, ?)",
+    await run("INSERT INTO series (id, author_id, title, created_at) VALUES (?, ?, ?, ?)",
       seriesId, me.id, newSeriesTitle, now());
     partNo = 1;
   } else if (seriesChoice && seriesChoice !== "__none") {
-    const owns = one("SELECT 1 FROM series WHERE id = ? AND author_id = ?", seriesChoice, me.id);
+    const owns = await one("SELECT 1 FROM series WHERE id = ? AND author_id = ?", seriesChoice, me.id);
     if (owns) {
       seriesId = seriesChoice;
-      const max = one<{ m: number | null }>(
+      const max = await one<{ m: number | null }>(
         "SELECT MAX(part_no) AS m FROM posts WHERE series_id = ?", seriesId,
       );
       partNo = (max?.m ?? 0) + 1;
@@ -171,7 +178,7 @@ export async function publishPost(_prev: ActionState, form: FormData): Promise<A
 
   const id = uid();
   const ts = now();
-  run(
+  await run(
     `INSERT INTO posts
        (id, author_id, series_id, part_no, title, body, note, genre, visibility,
         comments_enabled, word_count, published_at, created_at, updated_at)
@@ -180,7 +187,7 @@ export async function publishPost(_prev: ActionState, form: FormData): Promise<A
     commentsEnabled, countWords(body), visibility === "draft" ? null : ts, ts, ts,
   );
   for (const tag of tags) {
-    run("INSERT OR IGNORE INTO post_tags (post_id, tag) VALUES (?, ?)", id, tag);
+    await run("INSERT OR IGNORE INTO post_tags (post_id, tag) VALUES (?, ?)", id, tag);
   }
 
   revalidatePath("/");
@@ -192,13 +199,13 @@ export async function updatePostSettings(_prev: ActionState, form: FormData): Pr
   const me = await currentUser();
   if (!me) return { error: "Sign in first." };
   const id = String(form.get("postId") ?? "");
-  const post = one<{ author_id: string }>("SELECT author_id FROM posts WHERE id = ?", id);
+  const post = await one<{ author_id: string }>("SELECT author_id FROM posts WHERE id = ?", id);
   if (!post || post.author_id !== me.id) return { error: "That isn't yours to edit." };
 
   const commentsEnabled = String(form.get("comments") ?? "on") === "on" ? 1 : 0;
   const visibility = String(form.get("visibility") ?? "public");
   const note = String(form.get("note") ?? "").trim();
-  run(
+  await run(
     "UPDATE posts SET comments_enabled = ?, visibility = ?, note = ?, updated_at = ? WHERE id = ?",
     commentsEnabled, visibility, note, now(), id,
   );
@@ -210,9 +217,9 @@ export async function updatePostSettings(_prev: ActionState, form: FormData): Pr
 export async function deletePost(postId: string) {
   const me = await currentUser();
   if (!me) return;
-  const post = one<{ author_id: string }>("SELECT author_id FROM posts WHERE id = ?", postId);
+  const post = await one<{ author_id: string }>("SELECT author_id FROM posts WHERE id = ?", postId);
   if (!post || post.author_id !== me.id) return;
-  run("DELETE FROM posts WHERE id = ?", postId);
+  await run("DELETE FROM posts WHERE id = ?", postId);
   revalidatePath("/");
   redirect(`/u/${me.handle}`);
 }
@@ -222,26 +229,27 @@ export async function deletePost(postId: string) {
 export async function saveDoc(docId: string, title: string, body: string) {
   const me = await currentUser();
   if (!me) return { ok: false };
-  const owns = one(
+  const owns = await one(
     `SELECT 1 FROM docs d JOIN projects p ON p.id = d.project_id
       WHERE d.id = ? AND p.owner_id = ?`,
     docId, me.id,
   );
   if (!owns) return { ok: false };
-  run("UPDATE docs SET title = ?, body = ?, updated_at = ? WHERE id = ?", title, body, now(), docId);
+  await run("UPDATE docs SET title = ?, body = ?, updated_at = ? WHERE id = ?",
+    title, body, now(), docId);
   return { ok: true };
 }
 
 export async function createDoc(projectId: string, parentId: string | null, isNote: boolean) {
   const me = await currentUser();
   if (!me) return;
-  const owns = one("SELECT 1 FROM projects WHERE id = ? AND owner_id = ?", projectId, me.id);
+  const owns = await one("SELECT 1 FROM projects WHERE id = ? AND owner_id = ?", projectId, me.id);
   if (!owns) return;
-  const max = one<{ m: number | null }>(
+  const max = await one<{ m: number | null }>(
     "SELECT MAX(position) AS m FROM docs WHERE project_id = ? AND is_note = ?",
     projectId, isNote ? 1 : 0,
   );
-  run(
+  await run(
     `INSERT INTO docs (id, project_id, parent_id, title, body, position, is_note, created_at, updated_at)
      VALUES (?, ?, ?, ?, '', ?, ?, ?, ?)`,
     uid(), projectId, parentId, isNote ? "New note" : "Untitled",
@@ -253,12 +261,12 @@ export async function createDoc(projectId: string, parentId: string | null, isNo
 export async function deleteDoc(docId: string) {
   const me = await currentUser();
   if (!me) return;
-  const owns = one(
+  const owns = await one(
     `SELECT 1 FROM docs d JOIN projects p ON p.id = d.project_id WHERE d.id = ? AND p.owner_id = ?`,
     docId, me.id,
   );
   if (!owns) return;
-  run("DELETE FROM docs WHERE id = ?", docId);
+  await run("DELETE FROM docs WHERE id = ?", docId);
   revalidatePath("/write");
 }
 
@@ -267,17 +275,19 @@ export async function deleteDoc(docId: string) {
 export async function toggleDocRole(docId: string) {
   const me = await currentUser();
   if (!me) return;
-  const doc = one<{ is_note: number; parent_id: string | null; project_id: string }>(
+  const doc = await one<{ is_note: number; parent_id: string | null; project_id: string }>(
     `SELECT d.is_note, d.parent_id, d.project_id FROM docs d
        JOIN projects p ON p.id = d.project_id WHERE d.id = ? AND p.owner_id = ?`,
     docId, me.id,
   );
   if (!doc) return;
   if (doc.is_note) {
-    run("UPDATE docs SET is_note = 0, parent_id = NULL, updated_at = ? WHERE id = ?", now(), docId);
+    await run("UPDATE docs SET is_note = 0, parent_id = NULL, updated_at = ? WHERE id = ?",
+      now(), docId);
   } else {
-    run("UPDATE docs SET parent_id = ? WHERE parent_id = ?", doc.parent_id, docId);
-    run("UPDATE docs SET is_note = 1, parent_id = NULL, updated_at = ? WHERE id = ?", now(), docId);
+    await run("UPDATE docs SET parent_id = ? WHERE parent_id = ?", doc.parent_id, docId);
+    await run("UPDATE docs SET is_note = 1, parent_id = NULL, updated_at = ? WHERE id = ?",
+      now(), docId);
   }
   revalidatePath("/write");
 }
@@ -286,12 +296,12 @@ export async function toggleDocRole(docId: string) {
 export async function moveDoc(docId: string, targetId: string, mode: "before" | "after" | "into") {
   const me = await currentUser();
   if (!me || docId === targetId) return;
-  const doc = one<{ project_id: string }>(
+  const doc = await one<{ project_id: string }>(
     `SELECT d.project_id FROM docs d JOIN projects p ON p.id = d.project_id
       WHERE d.id = ? AND p.owner_id = ?`,
     docId, me.id,
   );
-  const target = one<{ parent_id: string | null; position: number; project_id: string }>(
+  const target = await one<{ parent_id: string | null; position: number; project_id: string }>(
     "SELECT parent_id, position, project_id FROM docs WHERE id = ?",
     targetId,
   );
@@ -303,25 +313,26 @@ export async function moveDoc(docId: string, targetId: string, mode: "before" | 
   while (cursor && !guard.has(cursor)) {
     if (cursor === docId) return;
     guard.add(cursor);
-    cursor =
-      one<{ parent_id: string | null }>("SELECT parent_id FROM docs WHERE id = ?", cursor)?.parent_id ??
-      null;
+    const parentRow: { parent_id: string | null } | undefined = await one<{
+      parent_id: string | null;
+    }>("SELECT parent_id FROM docs WHERE id = ?", cursor);
+    cursor = parentRow?.parent_id ?? null;
   }
 
   if (mode === "into") {
-    const max = one<{ m: number | null }>(
+    const max = await one<{ m: number | null }>(
       "SELECT MAX(position) AS m FROM docs WHERE parent_id IS ?", targetId,
     );
-    run("UPDATE docs SET parent_id = ?, position = ?, is_note = 0 WHERE id = ?",
+    await run("UPDATE docs SET parent_id = ?, position = ?, is_note = 0 WHERE id = ?",
       targetId, (max?.m ?? 0) + 1, docId);
   } else {
     const base = mode === "before" ? target.position : target.position + 1;
-    run(
+    await run(
       `UPDATE docs SET position = position + 1
         WHERE project_id = ? AND parent_id IS ? AND position >= ? AND id != ?`,
       doc.project_id, target.parent_id, base, docId,
     );
-    run("UPDATE docs SET parent_id = ?, position = ?, is_note = 0 WHERE id = ?",
+    await run("UPDATE docs SET parent_id = ?, position = ?, is_note = 0 WHERE id = ?",
       target.parent_id, base, docId);
   }
   revalidatePath("/write");
@@ -330,7 +341,7 @@ export async function moveDoc(docId: string, targetId: string, mode: "before" | 
 export async function renameProject(projectId: string, title: string) {
   const me = await currentUser();
   if (!me) return;
-  run("UPDATE projects SET title = ? WHERE id = ? AND owner_id = ?",
+  await run("UPDATE projects SET title = ? WHERE id = ? AND owner_id = ?",
     title.trim() || "Untitled project", projectId, me.id);
   revalidatePath("/write");
 }
@@ -339,9 +350,9 @@ export async function createProject(title: string) {
   const me = await currentUser();
   if (!me) return;
   const id = uid();
-  run("INSERT INTO projects (id, owner_id, title, created_at) VALUES (?, ?, ?, ?)",
+  await run("INSERT INTO projects (id, owner_id, title, created_at) VALUES (?, ?, ?, ?)",
     id, me.id, title.trim() || "Untitled project", now());
-  run(
+  await run(
     `INSERT INTO docs (id, project_id, parent_id, title, body, position, is_note, created_at, updated_at)
      VALUES (?, ?, NULL, ?, '', 0, 0, ?, ?)`,
     uid(), id, "Untitled", now(), now(),
@@ -352,7 +363,7 @@ export async function createProject(title: string) {
 export async function deleteProject(projectId: string) {
   const me = await currentUser();
   if (!me) return;
-  run("DELETE FROM projects WHERE id = ? AND owner_id = ?", projectId, me.id);
+  await run("DELETE FROM projects WHERE id = ? AND owner_id = ?", projectId, me.id);
   redirect("/write");
 }
 
@@ -360,7 +371,7 @@ export async function deleteProject(projectId: string) {
 export async function importProject(projectId: string, payload: string) {
   const me = await currentUser();
   if (!me) return { ok: false, error: "Sign in first." };
-  const owns = one("SELECT 1 FROM projects WHERE id = ? AND owner_id = ?", projectId, me.id);
+  const owns = await one("SELECT 1 FROM projects WHERE id = ? AND owner_id = ?", projectId, me.id);
   if (!owns) return { ok: false, error: "That project isn't yours." };
 
   let parsed: { app?: string; project?: { title?: string; docs?: unknown[] } };
@@ -373,8 +384,9 @@ export async function importProject(projectId: string, payload: string) {
     return { ok: false, error: "That isn't a lede export file." };
   }
 
-  run("UPDATE projects SET title = ? WHERE id = ?", parsed.project.title ?? "Imported project", projectId);
-  run("DELETE FROM docs WHERE project_id = ?", projectId);
+  await run("UPDATE projects SET title = ? WHERE id = ?",
+    parsed.project.title ?? "Imported project", projectId);
+  await run("DELETE FROM docs WHERE project_id = ?", projectId);
 
   // Old ids are remapped so an import can't collide with anything already stored.
   const idMap = new Map<string, string>();
@@ -384,7 +396,7 @@ export async function importProject(projectId: string, payload: string) {
   }[];
   for (const d of docs) idMap.set(String(d.id ?? ""), uid());
   for (const d of docs) {
-    run(
+    await run(
       `INSERT INTO docs (id, project_id, parent_id, title, body, position, is_note, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       idMap.get(String(d.id ?? "")),

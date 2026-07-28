@@ -120,14 +120,23 @@ Empty states are one dim line of text (`No comments yet.`) and nothing more.
 
 ## Stack
 
-Next.js App Router, React 19, TypeScript. SQLite through Node's built-in
-`node:sqlite` — no native module to compile, no external service. Mutations are
-Server Actions in `app/actions.ts`; there is no REST layer. Auth is `scrypt` plus
-an httpOnly session cookie.
+Next.js App Router, React 19, TypeScript. SQLite through libSQL
+(`@libsql/client`). Mutations are Server Actions in `app/actions.ts`; there is no
+REST layer. Auth is `scrypt` plus an httpOnly session cookie.
 
-`lib/db.ts` copies every row into a plain object, because `node:sqlite` returns
-null-prototype objects that React refuses to pass into Client Components. Query
-through `all`/`one`/`run` and this stays handled.
+**One client serves both environments.** With no `TURSO_DATABASE_URL` set,
+`lib/db.ts` opens `file:data/lede.db` on disk; on Vercel the same client talks to
+Turso. Nothing above the data layer knows the difference, so local and production
+never drift.
+
+A serverless filesystem is ephemeral and unshared — writing SQLite to disk on
+Vercel silently loses data. That is why the hosted database is remote, and why
+`data/` is local development state only.
+
+`all`/`one`/`run` are **async**. They copy each row into a plain object, because
+driver rows are array-like and React refuses to pass them from Server Components
+into Client Components. Query through those three helpers and both concerns stay
+handled.
 
 ## Running it
 

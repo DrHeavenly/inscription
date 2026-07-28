@@ -18,7 +18,7 @@ export default async function ProfilePage({
 }) {
   const { handle } = await params;
   const { tab: rawTab } = await searchParams;
-  const user = userByHandle(handle);
+  const user = await userByHandle(handle);
   if (!user) notFound();
 
   const me = await currentUser();
@@ -26,14 +26,14 @@ export default async function ProfilePage({
   const tab = (TABS as readonly string[]).includes(rawTab ?? "") ? rawTab! : "published";
   const now = Date.now();
 
-  const posts = postsByAuthor(user.id, isMe);
-  const stats = authorStats(user.id);
-  const tagMap = tagsForMany(posts.map((p) => p.id));
+  const posts = await postsByAuthor(user.id, isMe);
+  const stats = await authorStats(user.id);
+  const tagMap = await tagsForMany(posts.map((p) => p.id));
 
   const published = posts.filter((p) => p.visibility !== "draft");
   const drafts = posts.filter((p) => p.visibility === "draft");
 
-  const seriesList = all<{ id: string; title: string; n: number; last: number | null }>(
+  const seriesList = await all<{ id: string; title: string; n: number; last: number | null }>(
     `SELECT s.id, s.title,
             (SELECT COUNT(*) FROM posts p WHERE p.series_id = s.id AND p.visibility = 'public') AS n,
             (SELECT MAX(published_at) FROM posts p WHERE p.series_id = s.id) AS last
@@ -43,7 +43,7 @@ export default async function ProfilePage({
 
   const seriesOptions = seriesList.map((s) => ({ id: s.id, title: s.title, next: s.n + 1 }));
 
-  const activity = all<{ title: string; post_id: string; body: string; created_at: number }>(
+  const activity = await all<{ title: string; post_id: string; body: string; created_at: number }>(
     `SELECT p.title, p.id AS post_id, c.body, c.created_at
        FROM comments c JOIN posts p ON p.id = c.post_id
       WHERE c.author_id = ? ORDER BY c.created_at DESC LIMIT 25`,
@@ -103,7 +103,7 @@ export default async function ProfilePage({
             <div style={{ marginLeft: "auto", display: "flex", gap: 2 }}>
               <FollowButton
                 followeeId={user.id}
-                following={me ? isFollowing(me.id, user.id) : false}
+                following={me ? await isFollowing(me.id, user.id) : false}
                 path={`/u/${user.handle}`}
                 signedIn={!!me}
               />

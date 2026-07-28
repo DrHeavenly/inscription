@@ -21,17 +21,17 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
     | "short"
     | "long";
 
-  const authorIds = view === "following" && me ? followingIds(me.id) : null;
-  const posts = feed({
+  const authorIds = view === "following" && me ? await followingIds(me.id) : null;
+  const posts = await feed({
     sort: view === "top" ? "top" : "latest",
     genre,
     tag,
     length,
     authorIds,
   });
-  const tagMap = tagsForMany(posts.map((p) => p.id));
-  const trending = trendingTags();
-  const activity = recentActivity(me?.id ?? null);
+  const tagMap = await tagsForMany(posts.map((p) => p.id));
+  const trending = await trendingTags();
+  const activity = await recentActivity(me?.id ?? null);
 
   // Filters compose: changing one keeps the others in place.
   const href = (patch: Partial<Search>) => {

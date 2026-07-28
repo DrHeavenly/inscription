@@ -22,9 +22,10 @@ all use the password `writeslowly`. `npm run reset` wipes and reseeds.
 
 ## Stack
 
-Next.js App Router, React 19, TypeScript, and SQLite via Node's built-in
-`node:sqlite`. No native modules, no external services, no API keys. The
-database is a file in `data/`, which is gitignored.
+Next.js App Router, React 19, TypeScript, and SQLite via libSQL. Locally the
+database is just a file in `data/` (gitignored) — no services and no API keys to
+run it. In production the same client points at Turso, because a serverless
+filesystem is ephemeral and would lose every write.
 
 Mutations are Server Actions (`app/actions.ts`) — there is no REST layer. Auth is
 `scrypt` plus an httpOnly session cookie.

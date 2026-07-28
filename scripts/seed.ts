@@ -16,9 +16,11 @@ function hashPassword(password: string): string {
 const PASSWORD = "writeslowly";
 const DAY = 86_400_000;
 
-const database = db();
-const existing = database.prepare("SELECT COUNT(*) AS n FROM users").get() as { n: number };
-if (existing.n > 0) {
+const database = await db();
+const existing = (await database.execute("SELECT COUNT(*) AS n FROM users")).rows[0] as unknown as {
+  n: number;
+};
+if (Number(existing.n) > 0) {
   console.log("Database already has users — nothing seeded. Use `npm run reset` to start over.");
   process.exit(0);
 }
@@ -35,12 +37,12 @@ const userIds = new Map<string, string>();
 for (const u of users) {
   const id = uid();
   userIds.set(u.handle, id);
-  run("INSERT INTO users (id, handle, password_hash, bio, created_at) VALUES (?, ?, ?, ?, ?)",
+  await run("INSERT INTO users (id, handle, password_hash, bio, created_at) VALUES (?, ?, ?, ?, ?)",
     id, u.handle, hashPassword(PASSWORD), u.bio, now() - 200 * DAY);
 }
 
 const saltRoad = uid();
-run("INSERT INTO series (id, author_id, title, description, created_at) VALUES (?, ?, ?, ?, ?)",
+await run("INSERT INTO series (id, author_id, title, description, created_at) VALUES (?, ?, ?, ?, ?)",
   saltRoad, userIds.get("mirevale"), "The Salt Road", "A caravan novel in eleven chapters.", now() - 120 * DAY);
 
 type Seed = {
@@ -196,7 +198,7 @@ for (const p of posts) {
   const id = uid();
   postIds.push(id);
   const ts = now() - p.daysAgo * DAY;
-  run(
+  await run(
     `INSERT INTO posts (id, author_id, series_id, part_no, title, body, note, genre, visibility,
                         comments_enabled, word_count, published_at, created_at, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'public', ?, ?, ?, ?, ?)`,
@@ -204,40 +206,40 @@ for (const p of posts) {
     p.note ?? "", p.genre, p.comments === false ? 0 : 1, countWords(p.body), ts, ts, ts,
   );
   for (const tag of p.tags) {
-    run("INSERT OR IGNORE INTO post_tags (post_id, tag) VALUES (?, ?)", id, tag);
+    await run("INSERT OR IGNORE INTO post_tags (post_id, tag) VALUES (?, ?)", id, tag);
   }
 }
 
 // Comments on the newest Salt Road chapter — including a nested exchange.
 const ch4 = postIds[3];
 const c1 = uid();
-run("INSERT INTO comments (id, post_id, author_id, parent_id, body, created_at) VALUES (?, ?, ?, NULL, ?, ?)",
+await run("INSERT INTO comments (id, post_id, author_id, parent_id, body, created_at) VALUES (?, ?, ?, NULL, ?, ?)",
   c1, ch4, userIds.get("tovey"),
   `"It was the counting that broke" is doing so much work. I went back to Chapter 2 to check the manifest scene and it pays off exactly — the flat administrative voice when she delivers the news is the same voice she used to read the count.`,
   now() - 40 * 60_000);
 
 const c2 = uid();
-run("INSERT INTO comments (id, post_id, author_id, parent_id, body, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+await run("INSERT INTO comments (id, post_id, author_id, parent_id, body, created_at) VALUES (?, ?, ?, ?, ?, ?)",
   c2, ch4, userIds.get("mirevale"), c1,
   "That's the whole chapter, yes. I cut a paragraph where she notices it herself; it was better letting the reader catch it.",
   now() - 22 * 60_000);
 
-run("INSERT INTO comments (id, post_id, author_id, parent_id, body, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+await run("INSERT INTO comments (id, post_id, author_id, parent_id, body, created_at) VALUES (?, ?, ?, ?, ?, ?)",
   uid(), ch4, userIds.get("tovey"), c2,
   "Good instinct. It would have closed the door on it.",
   now() - 8 * 60_000);
 
-run("INSERT INTO comments (id, post_id, author_id, parent_id, body, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+await run("INSERT INTO comments (id, post_id, author_id, parent_id, body, created_at) VALUES (?, ?, ?, ?, ?, ?)",
   uid(), ch4, userIds.get("anneke.ff"), c1,
   "The blue line running ahead of them is the best image in the series so far.",
   now() - 15 * 60_000);
 
-run("INSERT INTO comments (id, post_id, author_id, parent_id, body, created_at) VALUES (?, ?, ?, NULL, ?, ?)",
+await run("INSERT INTO comments (id, post_id, author_id, parent_id, body, created_at) VALUES (?, ?, ?, NULL, ?, ?)",
   uid(), ch4, userIds.get("p.harrow"),
   `Reading this one slowly, over two mornings. It rewards that. The harness leather creaking "like a house settling in a season it has not seen before" stayed with me all day.`,
   now() - 3 * 3_600_000);
 
-run("INSERT INTO comments (id, post_id, author_id, parent_id, body, created_at) VALUES (?, ?, ?, NULL, ?, ?)",
+await run("INSERT INTO comments (id, post_id, author_id, parent_id, body, created_at) VALUES (?, ?, ?, NULL, ?, ?)",
   uid(), postIds[4], userIds.get("mirevale"),
   "The scaffolding line is going above my desk.",
   now() - 2 * DAY);
@@ -246,33 +248,33 @@ run("INSERT INTO comments (id, post_id, author_id, parent_id, body, created_at) 
 const follow = (a: string, b: string) =>
   run("INSERT OR IGNORE INTO follows (follower_id, followee_id, created_at) VALUES (?, ?, ?)",
     userIds.get(a), userIds.get(b), now() - 10 * DAY);
-follow("tovey", "mirevale");
-follow("p.harrow", "mirevale");
-follow("anneke.ff", "mirevale");
-follow("mirevale", "j.oyelaran");
-follow("j.oyelaran", "tovey");
-follow("p.harrow", "j.oyelaran");
+await follow("tovey", "mirevale");
+await follow("p.harrow", "mirevale");
+await follow("anneke.ff", "mirevale");
+await follow("mirevale", "j.oyelaran");
+await follow("j.oyelaran", "tovey");
+await follow("p.harrow", "j.oyelaran");
 
 const react = (postIdx: number, handle: string, kind: string) =>
   run("INSERT OR IGNORE INTO reactions (post_id, user_id, kind) VALUES (?, ?, ?)",
     postIds[postIdx], userIds.get(handle), kind);
-react(3, "tovey", "held");
-react(3, "p.harrow", "held");
-react(3, "anneke.ff", "beautiful");
-react(3, "j.oyelaran", "think");
-react(4, "mirevale", "think");
-react(4, "p.harrow", "think");
-react(6, "tovey", "beautiful");
-react(5, "anneke.ff", "held");
+await react(3, "tovey", "held");
+await react(3, "p.harrow", "held");
+await react(3, "anneke.ff", "beautiful");
+await react(3, "j.oyelaran", "think");
+await react(4, "mirevale", "think");
+await react(4, "p.harrow", "think");
+await react(6, "tovey", "beautiful");
+await react(5, "anneke.ff", "held");
 
 // A working project on mirevale's desk, with a nested tree and notes.
 const projectId = uid();
-run("INSERT INTO projects (id, owner_id, title, created_at) VALUES (?, ?, ?, ?)",
+await run("INSERT INTO projects (id, owner_id, title, created_at) VALUES (?, ?, ?, ?)",
   projectId, userIds.get("mirevale"), "The Salt Road", now() - 120 * DAY);
 
-const doc = (title: string, body: string, position: number, isNote = 0, parent: string | null = null) => {
+const doc = async (title: string, body: string, position: number, isNote = 0, parent: string | null = null) => {
   const id = uid();
-  run(
+  await run(
     `INSERT INTO docs (id, project_id, parent_id, title, body, position, is_note, created_at, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     id, projectId, parent, title, body, position, isNote, now(), now(),
@@ -280,21 +282,21 @@ const doc = (title: string, body: string, position: number, isNote = 0, parent: 
   return id;
 };
 
-doc("Front matter", "A caravan novel in eleven chapters.\n\nFor my father, who counted.", 0);
-const partOne = doc("Part One — The Basin", "The first four chapters, before the crossing.", 1);
-doc("Chapter 1 · Low Water", posts[0].body, 0, 0, partOne);
-doc("Chapter 2 · The Manifest", posts[1].body, 1, 0, partOne);
-doc("Chapter 3 · The Weighing House", posts[2].body, 2, 0, partOne);
-doc("Chapter 4 · The Crust Will Hold", posts[3].body, 3, 0, partOne);
-const partTwo = doc("Part Two — The Flats", "The crossing and what comes after.", 2);
-doc("Chapter 5 · Brine and Interest", "Draft. She reaches the far edge and the guild is already there.", 0, 0, partTwo);
-doc("Chapter 6 · The Blue Line", "Notes only so far.", 1, 0, partTwo);
+await doc("Front matter", "A caravan novel in eleven chapters.\n\nFor my father, who counted.", 0);
+const partOne = await doc("Part One — The Basin", "The first four chapters, before the crossing.", 1);
+await doc("Chapter 1 · Low Water", posts[0].body, 0, 0, partOne);
+await doc("Chapter 2 · The Manifest", posts[1].body, 1, 0, partOne);
+await doc("Chapter 3 · The Weighing House", posts[2].body, 2, 0, partOne);
+await doc("Chapter 4 · The Crust Will Hold", posts[3].body, 3, 0, partOne);
+const partTwo = await doc("Part Two — The Flats", "The crossing and what comes after.", 2);
+await doc("Chapter 5 · Brine and Interest", "Draft. She reaches the far edge and the guild is already there.", 0, 0, partTwo);
+await doc("Chapter 6 · The Blue Line", "Notes only so far.", 1, 0, partTwo);
 
-doc("Ilya — voice notes",
+await doc("Ilya — voice notes",
   "Flat, administrative when frightened. Never raises her voice; the register drops instead.\n\nSee [[Chapter 4 · The Crust Will Hold]] for the clearest instance.", 0, 1);
-doc("Salt chemistry (research)",
+await doc("Salt chemistry (research)",
   "Refrozen brine will not carry a mule. Bloom colour is the only field test.\n\nUsed in [[Chapter 3 · The Weighing House]] and [[Chapter 4 · The Crust Will Hold]].", 1, 1);
-doc("Cut paragraphs",
+await doc("Cut paragraphs",
   "From [[Chapter 4 · The Crust Will Hold]] — the moment where Ilya notices her own voice. Cut deliberately; the reader gets there first.", 2, 1);
 
 console.log(`Seeded ${users.length} writers, ${posts.length} pieces, and one working project.`);

@@ -126,7 +126,8 @@ can be joined or started. Cancel is a ghost; Publish is the filled primary.
 ## Data model
 
 `users`, `sessions`, `follows`, `series`, `posts`, `post_tags`, `comments`,
-`reactions`, `projects`, `docs`, `prefs`. Schema in `lib/db.ts`.
+`reactions`, `projects`, `docs`, `prefs`. Schema in `lib/db.ts`, applied on first
+connection so a fresh database needs no migration step.
 
 Notes:
 

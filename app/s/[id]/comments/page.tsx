@@ -7,12 +7,12 @@ import { CommentForm, CommentThread } from "@/components/comments";
 
 export default async function CommentsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const post = postById(id);
+  const post = await postById(id);
   if (!post) notFound();
 
   const me = await currentUser();
   const now = Date.now();
-  const roots = post.comments_enabled ? commentTree(post.id) : [];
+  const roots = post.comments_enabled ? await commentTree(post.id) : [];
   const total = post.comment_count;
 
   return (
