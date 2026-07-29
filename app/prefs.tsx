@@ -3,11 +3,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 export const THEMES = [
-  { id: "graphite", label: "Graphite" },
-  { id: "midnight", label: "Midnight" },
-  { id: "oled", label: "OLED" },
-  { id: "paper", label: "Paper" },
-  { id: "sepia", label: "Sepia" },
+  { id: "paper", label: "Linen" },
+  { id: "sepia", label: "Parchment" },
+  { id: "graphite", label: "Hearth" },
+  { id: "midnight", label: "Ink" },
+  { id: "oled", label: "Night" },
 ] as const;
 
 /** System and web-safe faces only — nothing is downloaded. */
@@ -62,7 +62,7 @@ export type Prefs = {
 };
 
 const DEFAULTS: Prefs = {
-  theme: "graphite",
+  theme: "paper",
   font: "Garamond, Georgia, serif",
   size: 17,
   lh: 1.6,
@@ -73,7 +73,7 @@ const DEFAULTS: Prefs = {
   importedData: null,
 };
 
-const KEY = "lede:prefs";
+const KEY = "inscription:prefs";
 
 type Ctx = { prefs: Prefs; set: (patch: Partial<Prefs>) => void; fontStack: string };
 const PrefsContext = createContext<Ctx | null>(null);
@@ -144,4 +144,4 @@ export function usePrefs(): Ctx {
 /** Runs before paint so the stored theme never flashes through the default. */
 export const THEME_SCRIPT = `try{var p=JSON.parse(localStorage.getItem(${JSON.stringify(
   KEY,
-)})||"{}");document.documentElement.setAttribute("data-theme",p.theme||"graphite")}catch(e){document.documentElement.setAttribute("data-theme","graphite")}`;
+)})||"{}");document.documentElement.setAttribute("data-theme",p.theme||"paper")}catch(e){document.documentElement.setAttribute("data-theme","paper")}`;

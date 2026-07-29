@@ -4,7 +4,7 @@ import { all, one, run, uid, now } from "./db";
 
 export type User = { id: string; handle: string; bio: string; created_at: number };
 
-const COOKIE = "lede_session";
+const COOKIE = "inscription_session";
 
 export function hashPassword(password: string): string {
   const salt = randomBytes(16).toString("hex");

@@ -17,6 +17,7 @@ import { AuthorNote } from "@/components/author-note";
 import { Reactions } from "@/components/reactions";
 import { CommentForm, CommentThread } from "@/components/comments";
 import { ChaptersMenu } from "@/components/chapters-menu";
+import { Brand } from "@/components/brand";
 
 export default async function StoryPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -36,9 +37,9 @@ export default async function StoryPage({ params }: { params: Promise<{ id: stri
   const total = post.comment_count;
 
   return (
-    <div style={{ minHeight: "100vh", position: "relative" }}>
+    <div className="story-page" style={{ minHeight: "100vh", position: "relative" }}>
       <div
-        className="chrome row"
+        className="chrome row app-topbar"
         style={{
           position: "sticky",
           top: 0,
@@ -47,9 +48,7 @@ export default async function StoryPage({ params }: { params: Promise<{ id: stri
           borderBottom: "1px solid var(--border)",
         }}
       >
-        <Link href="/" className="ghost">
-          ← lede
-        </Link>
+        <Brand back />
         <div className="row" style={{ marginLeft: "auto", gap: 8 }}>
           {chapters.length > 1 && <ChaptersMenu chapters={chapters} currentId={post.id} />}
           {me?.id === post.author_id && (
@@ -61,8 +60,9 @@ export default async function StoryPage({ params }: { params: Promise<{ id: stri
         </div>
       </div>
 
-      <div style={{ padding: "48px 24px 80px", display: "flex", justifyContent: "center" }}>
+      <div className="story-layout" style={{ padding: "48px 24px 80px", display: "flex", justifyContent: "center" }}>
         <ReaderMeasure>
+          <article className="story-article">
           {post.series_title && (
             <div className="label">
               {post.part_no ? `Chapter ${post.part_no}` : "Part"}
@@ -195,6 +195,7 @@ export default async function StoryPage({ params }: { params: Promise<{ id: stri
               </>
             )}
           </div>
+          </article>
         </ReaderMeasure>
       </div>
     </div>

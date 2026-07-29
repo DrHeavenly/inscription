@@ -16,7 +16,7 @@ export default async function PostSettingsPage({ params }: { params: Promise<{ i
   return (
     <div style={{ minHeight: "100vh" }}>
       <div
-        className="chrome row"
+        className="chrome row app-topbar"
         style={{
           position: "sticky",
           top: 0,

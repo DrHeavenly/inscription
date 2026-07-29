@@ -23,28 +23,26 @@ export function PostEntry({
       : "";
 
   return (
-    <article style={{ padding: "20px 0", borderBottom: "1px solid var(--border)" }}>
-      <h2 className="serif" style={{ margin: "0 0 4px", font: "400 20px/1.35 Garamond, Georgia, serif" }}>
+    <article className="post-entry">
+      <div className="post-author-line">
+        <span className="avatar avatar-small" />
+        <Link href={`/u/${post.handle}`}>{post.handle}</Link>
+        <span>·</span>
+        <span>{when}</span>
+        {post.visibility !== "public" && <span>· {post.visibility}</span>}
+      </div>
+      <h2 className="serif">
         <Link href={`/s/${post.id}`} style={{ color: "var(--text)" }}>
           {post.title}
         </Link>
       </h2>
-      <div className="meta" style={{ marginBottom: 8 }}>
-        <Link href={`/u/${post.handle}`} className="dim">
-          {post.handle}
-        </Link>
-        {" · "}
-        {seriesBit}
-        {when}
-        {post.visibility !== "public" && ` · ${post.visibility}`}
-      </div>
+      {seriesBit && <div className="post-series">{seriesBit.replace(/ · $/, "")}</div>}
       <p
-        className="serif clamp2 dim"
-        style={{ margin: "0 0 10px", font: "400 15px/1.6 Garamond, Georgia, serif", maxWidth: "62ch" }}
+        className="serif clamp2 post-excerpt"
       >
         {excerpt(post.body)}
       </p>
-      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+      <div className="post-footer">
         {post.genre && (
           <Link href={`/?genre=${encodeURIComponent(post.genre)}`} className="chip">
             {post.genre}
@@ -55,7 +53,7 @@ export function PostEntry({
             {t}
           </Link>
         ))}
-        <span className="meta" style={{ marginLeft: 4 }}>
+        <span className="post-stats">
           {commaNumber(post.word_count)} words · {readingMinutes(post.word_count)} min
           {post.comments_enabled
             ? post.comment_count > 0 && ` · ${plural(post.comment_count, "comment")}`

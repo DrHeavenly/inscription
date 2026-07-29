@@ -1,9 +1,9 @@
-# lede
+# Inscription
 
 A social writing platform — publish blogs, fiction, short stories, essays, and
 serialized work to a shared forum, and be read closely.
 
-Half writing tool, half community. The composer is a real writing environment
+Half writing tool, half community. The text editor is a real writing environment
 with a document tree, page formats, and typographic control; the reading side
 gives the reader the same control the writer had.
 
@@ -16,6 +16,14 @@ npm run dev
 ```
 
 Then open http://localhost:3000.
+
+## Deploying to Vercel
+
+Inscription uses a local SQLite file during development and a Turso/libSQL
+database in production. Before deploying, add `TURSO_DATABASE_URL` and
+`TURSO_AUTH_TOKEN` to the Vercel project for Production, Preview, and
+Development. The app intentionally refuses to use an ephemeral database on
+Vercel, since doing so would appear to work while silently losing writing.
 
 Seeded accounts — `mirevale`, `j.oyelaran`, `tovey`, `anneke.ff`, `p.harrow` —
 all use the password `writeslowly`. `npm run reset` wipes and reseeds.
@@ -33,7 +41,7 @@ Mutations are Server Actions (`app/actions.ts`) — there is no REST layer. Auth
 ## Layout
 
 ```
-app/            routes — feed (/), story, comments, composer, profile, login
+app/            routes — feed (/), story, comments, text editor, profile, login
   actions.ts    every mutation in the app
   globals.css   the five themes and the component classes
   prefs.tsx     client-side reading/format preferences

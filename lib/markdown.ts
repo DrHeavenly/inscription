@@ -1,5 +1,5 @@
 /**
- * A deliberately small Markdown subset — the same set the composer renders live:
+ * A deliberately small Markdown subset — the same set the text editor renders live:
  * headings, bold, italic, blockquote, bullet/ordered lists, horizontal rules,
  * and [[wiki links]]. No HTML passes through; everything is escaped first.
  */
@@ -106,7 +106,7 @@ export function parseBlocks(src: string): Block[] {
   return blocks;
 }
 
-/** Extracts [[targets]] for the composer's backlink index. */
+/** Extracts [[targets]] for the text editor's backlink index. */
 export function wikiTargets(src: string): string[] {
   const out = new Set<string>();
   for (const m of src.matchAll(/\[\[([^\]|]+?)(?:\|[^\]]+?)?\]\]/g)) {

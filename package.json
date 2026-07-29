@@ -1,5 +1,5 @@
 {
-  "name": "lede",
+  "name": "inscription",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "seed": "node --experimental-strip-types scripts/seed.ts",
-    "reset": "rm -f data/lede.db && npm run seed"
+    "reset": "rm -f data/inscription.db && npm run seed"
   },
   "dependencies": {
     "@libsql/client": "^0.17.4",

@@ -1,4 +1,4 @@
-# lede — specification
+# Inscription — specification
 
 Baseline. This describes what exists today and the shape it should keep. Extend
 it as features land; treat anything under "Open" as undecided rather than agreed.
@@ -11,7 +11,7 @@ readers respond in threaded comments.
 
 Three things distinguish it from a generic posting platform:
 
-1. **The writing tool is first-class.** A real composer with a document tree,
+1. **The writing tool is first-class.** A real text editor with a document tree,
    page formats, and typographic control, not a single text box.
 2. **The author controls the conversation.** Comments can be turned off per
    piece, and that reads as a deliberate authorial choice, not an error.
@@ -25,7 +25,7 @@ Three things distinguish it from a generic posting platform:
 Three columns: `240px | 1fr | 260px`, collapsing to one below 1080px.
 
 - **Left:** wordmark, Following / Latest / Top, genre list, tag chips, and a
-  footer with the desk, profile, appearance, and session.
+  footer with the text editor, profile, appearance, and session.
 - **Centre:** a sticky filter bar (genre, length, active tag, Write) over a
   stream of entries. Each entry: serif title, author, series position, relative
   date, two-line serif excerpt, genre and tag chips, word count, reading time,
@@ -62,7 +62,7 @@ Three states:
 - **Off** — "The author has comments closed on this piece.", an explanation, and
   routes to react or visit the profile. This must never read as an error.
 
-### Composer (`/write`)
+### Text editor (`/write`)
 
 Three columns: `240px | 1fr | 260px`.
 
@@ -118,7 +118,7 @@ feed uses. Follow and Publish live in the chrome.
 ### Publish modal
 
 `max-width: 440px`, glass, `12px` radius. Title, the piece (editable only when
-publishing from the profile — from the composer the body comes from the open
+publishing from the profile — from the text editor the body comes from the open
 document), genre, up to 8 tags, author's note, comments on/off, visibility
 (public / unlisted / draft), and standalone vs. part of a series — where a series
 can be joined or started. Cancel is a ghost; Publish is the filled primary.
@@ -137,7 +137,7 @@ Notes:
 - `docs.is_note` distinguishes the Content tree from Notes; `parent_id` nests
   within Content. A note has no parent.
 - Reactions are `held | beautiful | think`, one row per user per kind.
-- Reading and format preferences are client-side (`localStorage`, `lede:prefs`).
+- Reading and format preferences are client-side (`localStorage`, `inscription:prefs`).
   They belong to the device, not the account.
 
 ## Behaviour rules

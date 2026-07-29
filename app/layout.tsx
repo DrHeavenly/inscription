@@ -3,13 +3,16 @@ import "./globals.css";
 import { PrefsProvider, THEME_SCRIPT } from "./prefs";
 
 export const metadata: Metadata = {
-  title: "lede",
-  description: "A quiet place to publish writing and be read closely.",
+  title: {
+    default: "Inscription",
+    template: "%s · Inscription",
+  },
+  description: "A warm, thoughtful place to write, publish, and read together.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="graphite" suppressHydrationWarning>
+    <html lang="en" data-theme="paper" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

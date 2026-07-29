@@ -1,8 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ["node:sqlite"],
-  // The dev badge sits bottom-left, exactly over the composer's File/Settings
+  // The dev badge sits bottom-left, exactly over the text editor's File/Format
   // footer, and swallows clicks meant for it.
   devIndicators: false,
 };

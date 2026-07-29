@@ -104,9 +104,15 @@ function connectionUrl(): { url: string; authToken?: string } {
   if (remote) {
     return { url: remote, authToken: process.env.TURSO_AUTH_TOKEN };
   }
+  if (process.env.VERCEL) {
+    throw new Error(
+      "Inscription needs TURSO_DATABASE_URL and TURSO_AUTH_TOKEN in the Vercel project. " +
+        "A serverless deployment cannot use the local SQLite fallback.",
+    );
+  }
   const dir = path.join(process.cwd(), "data");
   mkdirSync(dir, { recursive: true });
-  return { url: `file:${path.join(dir, "lede.db")}` };
+  return { url: `file:${path.join(dir, "inscription.db")}` };
 }
 
 let _client: Client | null = null;

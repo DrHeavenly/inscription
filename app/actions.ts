@@ -80,6 +80,12 @@ export async function toggleFollow(followeeId: string, path: string) {
 export async function toggleReaction(postId: string, kind: string, path: string) {
   const me = await currentUser();
   if (!me) return;
+  if (!["held", "beautiful", "think"].includes(kind)) return;
+  const post = await one<{ author_id: string; visibility: string }>(
+    "SELECT author_id, visibility FROM posts WHERE id = ?",
+    postId,
+  );
+  if (!post || (post.visibility === "draft" && post.author_id !== me.id)) return;
   const existing = await one(
     "SELECT 1 FROM reactions WHERE post_id = ? AND user_id = ? AND kind = ?",
     postId, me.id, kind,
@@ -102,11 +108,18 @@ export async function addComment(_prev: ActionState, form: FormData): Promise<Ac
   const body = String(form.get("body") ?? "").trim();
   if (!body) return { error: "Write something first." };
 
-  const post = await one<{ comments_enabled: number }>(
-    "SELECT comments_enabled FROM posts WHERE id = ?", postId,
+  const post = await one<{ author_id: string; comments_enabled: number; visibility: string }>(
+    "SELECT author_id, comments_enabled, visibility FROM posts WHERE id = ?", postId,
   );
   if (!post) return { error: "That piece no longer exists." };
+  if (post.visibility === "draft" && post.author_id !== me.id) {
+    return { error: "That piece is not available." };
+  }
   if (!post.comments_enabled) return { error: "The author has comments closed on this piece." };
+  if (parentId) {
+    const parent = await one("SELECT 1 FROM comments WHERE id = ? AND post_id = ?", parentId, postId);
+    if (!parent) return { error: "That reply is no longer available." };
+  }
 
   await run(
     "INSERT INTO comments (id, post_id, author_id, parent_id, body, created_at) VALUES (?, ?, ?, ?, ?, ?)",
@@ -146,7 +159,10 @@ export async function publishPost(_prev: ActionState, form: FormData): Promise<A
 
   const note = String(form.get("note") ?? "").trim();
   const genre = String(form.get("genre") ?? "");
-  const visibility = String(form.get("visibility") ?? "public");
+  const requestedVisibility = String(form.get("visibility") ?? "public");
+  const visibility = ["public", "unlisted", "draft"].includes(requestedVisibility)
+    ? requestedVisibility
+    : "public";
   const commentsEnabled = String(form.get("comments") ?? "on") === "on" ? 1 : 0;
   const tags = String(form.get("tags") ?? "")
     .split(",")
@@ -203,11 +219,22 @@ export async function updatePostSettings(_prev: ActionState, form: FormData): Pr
   if (!post || post.author_id !== me.id) return { error: "That isn't yours to edit." };
 
   const commentsEnabled = String(form.get("comments") ?? "on") === "on" ? 1 : 0;
-  const visibility = String(form.get("visibility") ?? "public");
+  const requestedVisibility = String(form.get("visibility") ?? "public");
+  const visibility = ["public", "unlisted", "draft"].includes(requestedVisibility)
+    ? requestedVisibility
+    : "public";
   const note = String(form.get("note") ?? "").trim();
   await run(
-    "UPDATE posts SET comments_enabled = ?, visibility = ?, note = ?, updated_at = ? WHERE id = ?",
-    commentsEnabled, visibility, note, now(), id,
+    `UPDATE posts
+        SET comments_enabled = ?, visibility = ?, note = ?,
+            published_at = CASE
+              WHEN ? = 'draft' THEN NULL
+              WHEN published_at IS NULL THEN ?
+              ELSE published_at
+            END,
+            updated_at = ?
+      WHERE id = ?`,
+    commentsEnabled, visibility, note, visibility, now(), now(), id,
   );
   revalidatePath(`/s/${id}`);
   revalidatePath(`/u/${me.handle}`);
@@ -224,7 +251,7 @@ export async function deletePost(postId: string) {
   redirect(`/u/${me.handle}`);
 }
 
-/* ————— the desk (composer) ————— */
+/* ————— the text editor ————— */
 
 export async function saveDoc(docId: string, title: string, body: string) {
   const me = await currentUser();
@@ -245,6 +272,14 @@ export async function createDoc(projectId: string, parentId: string | null, isNo
   if (!me) return;
   const owns = await one("SELECT 1 FROM projects WHERE id = ? AND owner_id = ?", projectId, me.id);
   if (!owns) return;
+  if (parentId) {
+    const parent = await one(
+      "SELECT 1 FROM docs WHERE id = ? AND project_id = ? AND is_note = 0",
+      parentId,
+      projectId,
+    );
+    if (!parent) return;
+  }
   const max = await one<{ m: number | null }>(
     "SELECT MAX(position) AS m FROM docs WHERE project_id = ? AND is_note = ?",
     projectId, isNote ? 1 : 0,
@@ -380,13 +415,13 @@ export async function importProject(projectId: string, payload: string) {
   } catch {
     return { ok: false, error: "That file isn't valid JSON." };
   }
-  if (parsed.app !== "lede" || !parsed.project || !Array.isArray(parsed.project.docs)) {
-    return { ok: false, error: "That isn't a lede export file." };
+  if (
+    parsed.app !== "inscription" ||
+    !parsed.project ||
+    !Array.isArray(parsed.project.docs)
+  ) {
+    return { ok: false, error: "That isn't an Inscription export file." };
   }
-
-  await run("UPDATE projects SET title = ? WHERE id = ?",
-    parsed.project.title ?? "Imported project", projectId);
-  await run("DELETE FROM docs WHERE project_id = ?", projectId);
 
   // Old ids are remapped so an import can't collide with anything already stored.
   const idMap = new Map<string, string>();
@@ -394,12 +429,31 @@ export async function importProject(projectId: string, payload: string) {
     id?: string; parent_id?: string | null; title?: string;
     body?: string; position?: number; is_note?: number;
   }[];
-  for (const d of docs) idMap.set(String(d.id ?? ""), uid());
-  for (const d of docs) {
+  if (docs.length === 0) {
+    docs.push({
+      id: "imported-root",
+      parent_id: null,
+      title: "Untitled",
+      body: "",
+      position: 0,
+      is_note: 0,
+    });
+  }
+  const sourceIds = docs.map((d, index) => String(d.id || `__row_${index}`));
+  if (new Set(sourceIds).size !== sourceIds.length) {
+    return { ok: false, error: "That export contains duplicate document IDs." };
+  }
+  for (const sourceId of sourceIds) idMap.set(sourceId, uid());
+
+  await run("UPDATE projects SET title = ? WHERE id = ?",
+    String(parsed.project.title ?? "Imported project").slice(0, 200), projectId);
+  await run("DELETE FROM docs WHERE project_id = ?", projectId);
+
+  for (const [index, d] of docs.entries()) {
     await run(
       `INSERT INTO docs (id, project_id, parent_id, title, body, position, is_note, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      idMap.get(String(d.id ?? "")),
+      idMap.get(sourceIds[index]),
       projectId,
       d.parent_id ? (idMap.get(String(d.parent_id)) ?? null) : null,
       String(d.title ?? "Untitled"),

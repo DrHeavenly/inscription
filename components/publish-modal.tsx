@@ -97,7 +97,7 @@ export function PublishModal({
         }}
       >
         <div>
-          <div style={{ fontSize: 16, color: "var(--text)" }}>Publish to the forum</div>
+          <div style={{ fontSize: 16, color: "var(--text)", fontWeight: 650 }}>Publish to Inscription</div>
           <div className="meta" style={{ marginTop: 2 }}>
             {commaNumber(words)} words
           </div>

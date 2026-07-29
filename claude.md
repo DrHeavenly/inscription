@@ -1,11 +1,11 @@
-# lede — working rules
+# Inscription — working rules
 
 Baseline file. Edit freely as the project grows; everything here is the starting
 position, not a settled contract.
 
 ## What this is
 
-**lede** is a social writing platform: a forum where people publish blogs,
+**Inscription** is a social writing platform: a forum where people publish blogs,
 fiction, short stories, essays, and serialized work, and where readers respond in
 threaded comments. Writers can turn comments off per piece, and can attach an
 author's note — a description that sits above the work and is visually distinct
@@ -97,7 +97,7 @@ be portalled to `document.body` — a backdrop-filter becomes the containing blo
 for fixed positioning and will clip the overlay to the bar. See
 `components/reader.tsx` and `components/publish-modal.tsx`.
 
-### Composer rules
+### Text editor rules
 
 - **Templates set formatting only, never structure.** Novel (6×9), Manuscript
   (Letter), and Flow change the page, font, size, and leading. They must never
@@ -125,7 +125,7 @@ Next.js App Router, React 19, TypeScript. SQLite through libSQL
 REST layer. Auth is `scrypt` plus an httpOnly session cookie.
 
 **One client serves both environments.** With no `TURSO_DATABASE_URL` set,
-`lib/db.ts` opens `file:data/lede.db` on disk; on Vercel the same client talks to
+`lib/db.ts` opens `file:data/inscription.db` on disk; on Vercel the same client talks to
 Turso. Nothing above the data layer knows the difference, so local and production
 never drift.
 

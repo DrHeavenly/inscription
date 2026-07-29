@@ -20,6 +20,7 @@ import { wikiTargets } from "@/lib/markdown";
 import { SettingsDrawer } from "./reader";
 import { Prose } from "./prose";
 import { PublishModal, type SeriesOption } from "./publish-modal";
+import { Brand } from "./brand";
 
 export type DocRecord = {
   id: string;
@@ -80,6 +81,13 @@ export function Composer({
   }, [projectTitle]);
 
   const sel = docs.find((d) => d.id === selId) ?? docs[0];
+
+  const selectDoc = (id: string) => {
+    if (sel && status === "…") void saveDoc(sel.id, sel.title, sel.body);
+    setSelId(id);
+    setStatus("Saved");
+    setPreview(false);
+  };
 
   /* ————— tree ————— */
 
@@ -229,12 +237,12 @@ export function Composer({
 
   const exportJson = () => {
     const payload = {
-      app: "lede",
+      app: "inscription",
       exportVersion: 1,
       exportedAt: new Date().toISOString(),
       project: { title: project, docs },
     };
-    download(`${project}.lede.json`, JSON.stringify(payload, null, 2), "application/json");
+    download(`${project}.inscription.json`, JSON.stringify(payload, null, 2), "application/json");
     setFileMenu(false);
   };
 
@@ -279,6 +287,7 @@ export function Composer({
 
   return (
     <div
+      className="editor-shell"
       style={{
         minHeight: "100vh",
         position: "relative",
@@ -288,7 +297,7 @@ export function Composer({
     >
       {!focus && (
         <aside
-          className="chrome col"
+          className="chrome col editor-sidebar editor-sidebar-left"
           style={{
             position: "sticky",
             top: 0,
@@ -299,6 +308,10 @@ export function Composer({
             overflowY: "auto",
           }}
         >
+          <div className="editor-brand-row">
+            <Brand />
+            <span>Text editor</span>
+          </div>
           <div>
             <input
               value={project}
@@ -376,7 +389,7 @@ export function Composer({
                       });
                     }
                   }}
-                  onClick={() => setSelId(doc.id)}
+                  onClick={() => selectDoc(doc.id)}
                   style={{
                     display: "flex",
                     alignItems: "center",
@@ -440,7 +453,7 @@ export function Composer({
               {notes.map((d) => (
                 <div
                   key={d.id}
-                  onClick={() => setSelId(d.id)}
+                  onClick={() => selectDoc(d.id)}
                   style={{
                     padding: "3px 6px 3px 22px",
                     borderRadius: 3,
@@ -469,7 +482,7 @@ export function Composer({
             }}
           >
             <button className="ghost" onClick={() => setDrawer((d) => !d)}>
-              Settings
+                Format
             </button>
             <button className={`ghost${info ? " on" : ""}`} onClick={() => setInfo((i) => !i)}>
               Info
@@ -520,7 +533,7 @@ export function Composer({
             <input
               ref={fileInputRef}
               type="file"
-              accept=".json"
+                accept=".json,.inscription.json"
               style={{ display: "none" }}
               onChange={(e) => onImportFile(e.target.files?.[0])}
             />
@@ -529,6 +542,7 @@ export function Composer({
       )}
 
       <main
+        className="editor-main"
         style={{
           minWidth: 0,
           position: "relative",
@@ -543,7 +557,7 @@ export function Composer({
           style={{ position: "absolute", top: 0, left: 0, right: 0, height: 14, zIndex: 6 }}
         />
         <div
-          className="chrome row fly"
+          className="chrome row fly editor-toolbar"
           style={{
             position: "sticky",
             top: 0,
@@ -595,7 +609,7 @@ export function Composer({
               if (docs.length <= 1) return alert("A project keeps at least one document.");
               if (confirm(`Delete “${sel.title}”?`)) {
                 const nextId = docs.find((d) => d.id !== sel.id)?.id ?? "";
-                setSelId(nextId);
+                selectDoc(nextId);
                 startTx(() => deleteDoc(sel.id));
               }
             }}
@@ -607,8 +621,9 @@ export function Composer({
           </Link>
         </div>
 
-        <div style={{ flex: 1, overflowY: "auto", padding: isFlow ? "40px 24px 0" : "40px 24px 64px" }}>
+        <div className="editor-canvas" style={{ flex: 1, overflowY: "auto", padding: isFlow ? "40px 24px 0" : "40px 24px 64px" }}>
           <div
+            className="editor-sheet"
             style={{
               margin: "0 auto",
               position: "relative",
@@ -639,10 +654,11 @@ export function Composer({
               </div>
             ) : (
               <textarea
+                className="writing-area"
                 ref={textareaRef}
                 value={sel.body}
-                spellCheck={false}
-                placeholder="Write."
+                spellCheck
+                placeholder="Start writing…"
                 onChange={(e) => {
                   patchDoc(sel.id, { body: e.target.value });
                   detectWiki(e.target.value, e.target.selectionStart);
@@ -733,7 +749,7 @@ export function Composer({
 
       {!focus && (
         <aside
-          className="chrome col"
+          className="chrome col editor-sidebar editor-sidebar-right"
           style={{
             position: "sticky",
             top: 0,
@@ -752,7 +768,7 @@ export function Composer({
               </div>
             ) : (
               backlinks.map((b) => (
-                <div key={b.id} onClick={() => setSelId(b.id)} style={{ cursor: "pointer" }}>
+                <div key={b.id} onClick={() => selectDoc(b.id)} style={{ cursor: "pointer" }}>
                   <div style={{ font: "700 12px/1.4 system-ui, sans-serif", color: "var(--text)" }}>
                     {b.title}
                   </div>

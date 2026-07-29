@@ -6,6 +6,7 @@ import { authorStats, postsByAuthor, tagsForMany } from "@/lib/posts";
 import { commaNumber, relativeTime } from "@/lib/format";
 import { PostEntry } from "@/components/post-entry";
 import { FollowButton, PublishButton } from "@/components/profile-actions";
+import { Brand } from "@/components/brand";
 
 const TABS = ["published", "series", "drafts", "activity"] as const;
 
@@ -53,9 +54,9 @@ export default async function ProfilePage({
   const tabHref = (t: string) => `/u/${user.handle}${t === "published" ? "" : `?tab=${t}`}`;
 
   return (
-    <div style={{ minHeight: "100vh", position: "relative" }}>
+    <div className="profile-page" style={{ minHeight: "100vh", position: "relative" }}>
       <div
-        className="chrome row"
+        className="chrome row app-topbar"
         style={{
           position: "sticky",
           top: 0,
@@ -64,14 +65,12 @@ export default async function ProfilePage({
           borderBottom: "1px solid var(--border)",
         }}
       >
-        <Link href="/" className="ghost">
-          ← lede
-        </Link>
+        <Brand back />
         <div style={{ marginLeft: "auto", display: "flex", gap: 2 }}>
           {isMe && (
             <>
               <Link href="/write" className="ghost">
-                Your desk
+                Text editor
               </Link>
               <PublishButton series={seriesOptions} />
             </>
@@ -79,8 +78,8 @@ export default async function ProfilePage({
         </div>
       </div>
 
-      <div style={{ maxWidth: 860, margin: "0 auto", padding: "44px 24px 96px" }}>
-        <div style={{ display: "flex", gap: 18, alignItems: "flex-start" }}>
+      <div className="profile-content" style={{ maxWidth: 860, margin: "0 auto", padding: "44px 24px 96px" }}>
+        <div className="profile-hero" style={{ display: "flex", gap: 18, alignItems: "flex-start" }}>
           <div className="avatar" style={{ width: 56, height: 56 }} />
           <div style={{ minWidth: 0 }}>
             <div className="serif" style={{ font: "400 24px/1.3 Garamond, Georgia, serif" }}>
@@ -112,6 +111,7 @@ export default async function ProfilePage({
         </div>
 
         <div
+          className="profile-tabs"
           style={{
             display: "flex",
             gap: 8,

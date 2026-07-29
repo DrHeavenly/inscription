@@ -11,14 +11,15 @@ export default async function CommentsPage({ params }: { params: Promise<{ id: s
   if (!post) notFound();
 
   const me = await currentUser();
+  if (post.visibility === "draft" && post.author_id !== me?.id) notFound();
   const now = Date.now();
   const roots = post.comments_enabled ? await commentTree(post.id) : [];
   const total = post.comment_count;
 
   return (
-    <div style={{ minHeight: "100vh" }}>
+    <div className="comments-page" style={{ minHeight: "100vh" }}>
       <div
-        className="chrome row"
+        className="chrome row app-topbar"
         style={{
           position: "sticky",
           top: 0,
@@ -32,7 +33,7 @@ export default async function CommentsPage({ params }: { params: Promise<{ id: s
         </Link>
       </div>
 
-      <div style={{ maxWidth: 720, margin: "0 auto", padding: "40px 24px 96px" }}>
+      <div className="comments-content" style={{ maxWidth: 720, margin: "0 auto", padding: "40px 24px 96px" }}>
         <div className="serif" style={{ font: "400 22px/1.35 Garamond, Georgia, serif", marginBottom: 6 }}>
           {post.title}
         </div>
