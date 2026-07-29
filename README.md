@@ -1,54 +1,29 @@
 # Inscription
 
-A social writing platform — publish blogs, fiction, short stories, essays, and
-serialized work to a shared forum, and be read closely.
+A social writing platform with a focused text editor, long-form reading,
+publishing, series, reactions, follows, and threaded comments.
 
-Half writing tool, half community. The text editor is a real writing environment
-with a document tree, page formats, and typographic control; the reading side
-gives the reader the same control the writer had.
-
-## Running it
+## Local development
 
 ```bash
 npm install
-npm run seed     # demo writers, pieces, comments, and one working project
+npm run seed
 npm run dev
 ```
 
-Then open http://localhost:3000.
+Open <http://localhost:3000>. Seeded handles use password `writeslowly`.
+`npm run reset` replaces local data with the examples.
 
-## Deploying to Vercel
+## Production
 
-Inscription uses a local SQLite file during development and a Turso/libSQL
-database in production. Before deploying, add `TURSO_DATABASE_URL` and
-`TURSO_AUTH_TOKEN` to the Vercel project for Production, Preview, and
-Development. The app intentionally refuses to use an ephemeral database on
-Vercel, since doing so would appear to work while silently losing writing.
+Vercel requires `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`. Local development
+uses the gitignored `data/inscription.db`.
 
-Seeded accounts — `mirevale`, `j.oyelaran`, `tovey`, `anneke.ff`, `p.harrow` —
-all use the password `writeslowly`. `npm run reset` wipes and reseeds.
+## Code map
 
-## Stack
+- `app/`: routes and Server Actions
+- `components/`: shared interface
+- `lib/`: database, auth, queries, Markdown, formatting
+- `scripts/seed.ts`: example content
 
-Next.js App Router, React 19, TypeScript, and SQLite via libSQL. Locally the
-database is just a file in `data/` (gitignored) — no services and no API keys to
-run it. In production the same client points at Turso, because a serverless
-filesystem is ephemeral and would lose every write.
-
-Mutations are Server Actions (`app/actions.ts`) — there is no REST layer. Auth is
-`scrypt` plus an httpOnly session cookie.
-
-## Layout
-
-```
-app/            routes — feed (/), story, comments, text editor, profile, login
-  actions.ts    every mutation in the app
-  globals.css   the five themes and the component classes
-  prefs.tsx     client-side reading/format preferences
-components/     shared UI
-lib/            db, auth, queries, markdown, formatting
-scripts/seed.ts demo content
-```
-
-`claude.md` holds the working rules and the full design parameters.
-`spec.md` describes the screens, data model, and what is deliberately unbuilt.
+See `AGENTS.md` before making changes.
