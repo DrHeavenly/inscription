@@ -8,12 +8,13 @@ import {
   createUser,
   currentUser,
   destroySession,
+  hashPassword,
   requireUser,
   verifyPassword,
 } from "@/lib/auth";
 import { countWords } from "@/lib/format";
 
-export type ActionState = { error?: string };
+export type ActionState = { error?: string; message?: string };
 
 /* ————— accounts ————— */
 
@@ -58,6 +59,23 @@ export async function signIn(_prev: ActionState, form: FormData): Promise<Action
 export async function signOut() {
   await destroySession();
   redirect("/");
+}
+
+export async function changePassword(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const me = await currentUser();
+  if (!me) return { error: "Sign in to change your password." };
+  const current = String(form.get("currentPassword") ?? "");
+  const next = String(form.get("newPassword") ?? "");
+  const confirmation = String(form.get("confirmation") ?? "");
+  if (next.length < 8) return { error: "Passwords need at least 8 characters." };
+  if (next !== confirmation) return { error: "The new passwords don't match." };
+  const row = await one<{ password_hash: string }>("SELECT password_hash FROM users WHERE id = ?", me.id);
+  if (!row || !verifyPassword(current, row.password_hash)) {
+    return { error: "Your current password isn't correct." };
+  }
+  if (verifyPassword(next, row.password_hash)) return { error: "Choose a new password." };
+  await run("UPDATE users SET password_hash = ? WHERE id = ?", hashPassword(next), me.id);
+  return { message: "Password changed." };
 }
 
 /* ————— reading ————— */

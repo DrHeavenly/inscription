@@ -75,6 +75,32 @@ export async function feed(opts: FeedOptions = {}): Promise<PostRow[]> {
   );
 }
 
+/** Discovery search deliberately stays out of post bodies: it helps readers
+    find a piece, writer, or thread without presenting itself as full-text search. */
+export async function discover(query: string, limit = 40): Promise<PostRow[]> {
+  const clean = query.trim().slice(0, 80);
+  if (!clean) return [];
+  const escaped = clean.replace(/[\\%_]/g, "\\$&");
+  const term = `%${escaped}%`;
+  return all<PostRow>(
+    `${POST_SELECT}
+      WHERE p.visibility = 'public' AND p.published_at IS NOT NULL
+        AND (
+          p.title LIKE ? ESCAPE '\\' COLLATE NOCASE
+          OR u.handle LIKE ? ESCAPE '\\' COLLATE NOCASE
+          OR p.genre LIKE ? ESCAPE '\\' COLLATE NOCASE
+          OR EXISTS (SELECT 1 FROM post_tags t WHERE t.post_id = p.id AND t.tag LIKE ? ESCAPE '\\' COLLATE NOCASE)
+        )
+      ORDER BY p.published_at DESC
+      LIMIT ?`,
+    term,
+    term,
+    term,
+    term,
+    limit,
+  );
+}
+
 export async function postById(id: string): Promise<PostRow | undefined> {
   return one<PostRow>(`${POST_SELECT} WHERE p.id = ?`, id);
 }

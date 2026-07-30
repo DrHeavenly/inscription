@@ -28,12 +28,15 @@ export default async function StoryPage({ params }: { params: Promise<{ id: stri
   if (post.visibility === "draft" && post.author_id !== me?.id) notFound();
 
   const now = Date.now();
-  const tags = await tagsFor(post.id);
-  const counts = await reactionCounts(post.id);
-  const mine = me ? await myReactions(post.id, me.id) : [];
-  const { prev, next } = await seriesNeighbours(post);
-  const chapters = post.series_id ? await seriesChapters(post.series_id) : [];
-  const roots = post.comments_enabled ? await commentTree(post.id) : [];
+  const [tags, counts, mine, neighbours, chapters, roots] = await Promise.all([
+    tagsFor(post.id),
+    reactionCounts(post.id),
+    me ? myReactions(post.id, me.id) : Promise.resolve([]),
+    seriesNeighbours(post),
+    post.series_id ? seriesChapters(post.series_id) : Promise.resolve([]),
+    post.comments_enabled ? commentTree(post.id) : Promise.resolve([]),
+  ]);
+  const { prev, next } = neighbours;
   const total = post.comment_count;
 
   return (

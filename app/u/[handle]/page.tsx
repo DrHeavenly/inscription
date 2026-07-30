@@ -72,6 +72,9 @@ export default async function ProfilePage({
               <Link href="/write" className="ghost">
                 Text editor
               </Link>
+              <Link href="/account" className="ghost">
+                Account
+              </Link>
               <PublishButton series={seriesOptions} />
             </>
           )}

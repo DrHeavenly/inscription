@@ -5,6 +5,7 @@ import { GENRES, relativeTime } from "@/lib/format";
 import { PostEntry } from "@/components/post-entry";
 import { SiteSettingsButton } from "@/components/site-settings";
 import { Brand } from "@/components/brand";
+import { SearchForm } from "@/components/search-form";
 import { signOut } from "./actions";
 
 type Search = { view?: string; genre?: string; tag?: string; length?: string };
@@ -21,16 +22,18 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
     | "short"
     | "long";
   const authorIds = view === "following" && me ? await followingIds(me.id) : null;
-  const posts = await feed({
-    sort: view === "top" ? "top" : "latest",
-    genre,
-    tag,
-    length,
-    authorIds,
-  });
+  const [posts, trending, activity] = await Promise.all([
+    feed({
+      sort: view === "top" ? "top" : "latest",
+      genre,
+      tag,
+      length,
+      authorIds,
+    }),
+    trendingTags(),
+    recentActivity(me?.id ?? null),
+  ]);
   const tagMap = await tagsForMany(posts.map((p) => p.id));
-  const trending = await trendingTags();
-  const activity = await recentActivity(me?.id ?? null);
 
   const href = (patch: Partial<Search>) => {
     const next = { view, genre, tag, length, ...patch };
@@ -47,13 +50,17 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
     <div className="feed-shell">
       <header className="mobile-header chrome">
         <Brand />
-        <Link href="/write" className="primary-link">Open text editor</Link>
+        <div className="row">
+          <Link href="/search" className="ghost">Search</Link>
+          <Link href="/write" className="primary-link">Open text editor</Link>
+        </div>
       </header>
 
       <aside className="feed-nav chrome">
         <Brand />
 
         <nav className="main-nav" aria-label="Feed">
+          <Link href="/search"><span className="nav-icon" aria-hidden="true">⌕</span> Search</Link>
           <Link href={href({ view: "latest" })} className={view === "latest" ? "active" : ""}>
             <span className="nav-icon" aria-hidden="true">⌁</span> Discover
           </Link>
@@ -114,6 +121,8 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
           </div>
           <Link href="/write" className="primary-link">Write something</Link>
         </div>
+
+        <div className="feed-search"><SearchForm compact /></div>
 
         <div className="filter-bar chrome">
           <div className="filter-scroll">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { usePrefs, TEMPLATES } from "@/app/prefs";
@@ -63,6 +63,8 @@ export function Composer({
   const [info, setInfo] = useState(false);
   const [preview, setPreview] = useState(false);
   const [publishing, setPublishing] = useState(false);
+  const [mobileNav, setMobileNav] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const [drag, setDrag] = useState<string | null>(null);
   const [over, setOver] = useState<{ id: string; mode: "before" | "after" | "into" } | null>(null);
   const [wiki, setWiki] = useState<{ query: string; start: number } | null>(null);
@@ -72,9 +74,15 @@ export function Composer({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const footerRef = useRef<HTMLDivElement>(null);
+  const revisionRef = useRef(0);
 
   useEffect(() => {
     setDocs(initialDocs);
+    setSelId((current) =>
+      initialDocs.some((doc) => doc.id === current)
+        ? current
+        : initialDocs.find((doc) => !doc.is_note)?.id ?? initialDocs[0]?.id ?? "",
+    );
   }, [initialDocs]);
   useEffect(() => {
     setProject(projectTitle);
@@ -82,17 +90,31 @@ export function Composer({
 
   const sel = docs.find((d) => d.id === selId) ?? docs[0];
 
+  const persistDoc = useCallback(async (doc: DocRecord, revision: number) => {
+    const res = await saveDoc(doc.id, doc.title, doc.body);
+    // A save may finish after the writer has kept typing or selected another
+    // document. Never let that older response overwrite the current status.
+    if (revisionRef.current === revision) {
+      setStatus(res.ok ? "Saved" : "Could not save");
+    }
+  }, []);
+
   const selectDoc = (id: string) => {
-    if (sel && status === "…") void saveDoc(sel.id, sel.title, sel.body);
+    if (sel && status === "Saving…") void persistDoc(sel, revisionRef.current);
     setSelId(id);
     setStatus("Saved");
     setPreview(false);
+    setMobileNav(false);
+    requestAnimationFrame(() => textareaRef.current?.focus());
   };
 
   /* ————— tree ————— */
 
   const content = useMemo(() => docs.filter((d) => !d.is_note), [docs]);
   const notes = useMemo(() => docs.filter((d) => d.is_note), [docs]);
+  // Side statistics never need to keep pace with a keystroke. Deferring them
+  // keeps the writing surface responsive as a project grows.
+  const deferredDocs = useDeferredValue(docs);
 
   const flat = useMemo(() => {
     const byParent = new Map<string | null, DocRecord[]>();
@@ -115,56 +137,73 @@ export function Composer({
     return out;
   }, [content, collapsed]);
 
-  const subtreeWords = useCallback(
-    (id: string): number => {
-      const kids = content.filter((d) => d.parent_id === id);
-      const self = countWords(docs.find((d) => d.id === id)?.body ?? "");
-      return self + kids.reduce((n, k) => n + subtreeWords(k.id), 0);
-    },
-    [content, docs],
-  );
-
-  const bookWords = useMemo(
-    () => content.reduce((n, d) => n + countWords(d.body), 0),
-    [content],
-  );
+  const wordStats = useMemo(() => {
+    const byParent = new Map<string | null, string[]>();
+    const own = new Map<string, number>();
+    const subtree = new Map<string, number>();
+    let total = 0;
+    for (const doc of deferredDocs) {
+      own.set(doc.id, countWords(doc.body));
+      if (!doc.is_note) {
+        total += own.get(doc.id) ?? 0;
+        const children = byParent.get(doc.parent_id) ?? [];
+        children.push(doc.id);
+        byParent.set(doc.parent_id, children);
+      }
+    }
+    const sum = (id: string): number => {
+      const existing = subtree.get(id);
+      if (existing !== undefined) return existing;
+      const value = (own.get(id) ?? 0) + (byParent.get(id) ?? []).reduce((n, child) => n + sum(child), 0);
+      subtree.set(id, value);
+      return value;
+    };
+    for (const doc of deferredDocs) if (!doc.is_note) sum(doc.id);
+    return { total, subtree };
+  }, [deferredDocs]);
 
   const backlinks = useMemo(() => {
     if (!sel) return [];
     const target = sel.title.trim().toLowerCase();
     if (!target) return [];
-    return docs
+    return deferredDocs
       .filter((d) => d.id !== sel.id && wikiTargets(d.body).some((t) => t.toLowerCase() === target))
       .map((d) => {
         const idx = d.body.toLowerCase().indexOf(`[[${target}`);
         const from = Math.max(0, idx - 30);
         return { id: d.id, title: d.title, snippet: `…${d.body.slice(from, from + 70).trim()}…` };
       });
-  }, [docs, sel]);
+  }, [deferredDocs, sel]);
 
   /* ————— saving ————— */
 
   const patchDoc = (id: string, patch: Partial<DocRecord>) => {
     setDocs((ds) => ds.map((d) => (d.id === id ? { ...d, ...patch } : d)));
-    setStatus("…");
+    revisionRef.current += 1;
+    setStatus("Saving…");
   };
 
   useEffect(() => {
-    if (!sel || status !== "…") return;
+    if (!sel || status !== "Saving…") return;
+    const snapshot = { ...sel };
+    const revision = revisionRef.current;
     const t = setTimeout(async () => {
-      const res = await saveDoc(sel.id, sel.title, sel.body);
-      setStatus(res.ok ? "Saved" : "Could not save");
+      await persistDoc(snapshot, revision);
     }, 500);
     return () => clearTimeout(t);
-  }, [sel, status]);
+  }, [sel, status, persistDoc]);
 
   /* ————— keyboard ————— */
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.isComposing) return;
       const mod = e.metaKey || e.ctrlKey;
+      const target = e.target as HTMLElement | null;
+      const editable = target?.matches("input, textarea, select, [contenteditable='true']");
       if (e.key === "Escape") {
         if (wiki) return setWiki(null);
+        if (toolsOpen) return setToolsOpen(false);
         if (fileMenu) return setFileMenu(false);
         if (drawer) return setDrawer(false);
         if (info) return setInfo(false);
@@ -174,21 +213,25 @@ export function Composer({
         }
         return;
       }
-      if (mod && e.key === ",") {
+      if (!editable && mod && e.key === ",") {
         e.preventDefault();
         setDrawer((d) => !d);
       }
-      if (mod && e.shiftKey && e.key.toLowerCase() === "f") {
+      if (!editable && mod && e.shiftKey && e.key.toLowerCase() === "f") {
         e.preventDefault();
         setFocus((f) => {
           setBarShown(f);
           return !f;
         });
       }
+      if (mod && e.key.toLowerCase() === "s" && sel) {
+        e.preventDefault();
+        void persistDoc(sel, revisionRef.current);
+      }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [wiki, fileMenu, drawer, info, focus]);
+  }, [wiki, toolsOpen, fileMenu, drawer, info, focus, persistDoc, sel]);
 
   useEffect(() => {
     if (!fileMenu) return;
@@ -230,6 +273,40 @@ export function Composer({
       const pos = wiki.start + title.length + 4;
       ta.focus();
       ta.setSelectionRange(pos, pos);
+    });
+  };
+
+  const insertMarkdown = (before: string, after = before, fallback = "text") => {
+    if (!sel || !textareaRef.current) return;
+    const textarea = textareaRef.current;
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const selected = sel.body.slice(start, end) || fallback;
+    const body = `${sel.body.slice(0, start)}${before}${selected}${after}${sel.body.slice(end)}`;
+    patchDoc(sel.id, { body });
+    setToolsOpen(false);
+    requestAnimationFrame(() => {
+      textarea.focus();
+      const selectionStart = start + before.length;
+      textarea.setSelectionRange(selectionStart, selectionStart + selected.length);
+    });
+  };
+
+  const prefixLines = (prefix: string, fallback: string) => {
+    if (!sel || !textareaRef.current) return;
+    const textarea = textareaRef.current;
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const lineStart = sel.body.lastIndexOf("\n", Math.max(0, start - 1)) + 1;
+    const lineEnd = sel.body.indexOf("\n", end);
+    const finish = lineEnd === -1 ? sel.body.length : lineEnd;
+    const chosen = sel.body.slice(lineStart, finish) || fallback;
+    const formatted = chosen.split("\n").map((line) => `${prefix}${line}`).join("\n");
+    patchDoc(sel.id, { body: `${sel.body.slice(0, lineStart)}${formatted}${sel.body.slice(finish)}` });
+    setToolsOpen(false);
+    requestAnimationFrame(() => {
+      textarea.focus();
+      textarea.setSelectionRange(lineStart + prefix.length, lineStart + formatted.length);
     });
   };
 
@@ -297,7 +374,7 @@ export function Composer({
     >
       {!focus && (
         <aside
-          className="chrome col editor-sidebar editor-sidebar-left"
+          className={`chrome col editor-sidebar editor-sidebar-left mobile-editor-nav${mobileNav ? " is-open" : ""}`}
           style={{
             position: "sticky",
             top: 0,
@@ -329,7 +406,7 @@ export function Composer({
               }}
             />
             <div className="meta" style={{ padding: "0 4px" }}>
-              {commaNumber(bookWords)} words · {docs.length} document{docs.length === 1 ? "" : "s"}
+              {commaNumber(wordStats.total)} words · {docs.length} document{docs.length === 1 ? "" : "s"}
             </div>
             {projects.length > 1 && (
               <select
@@ -425,7 +502,7 @@ export function Composer({
                     {doc.title || "Untitled"}
                   </span>
                   <span className="meta" style={{ marginLeft: "auto" }}>
-                    {commaNumber(subtreeWords(doc.id))}
+                    {commaNumber(wordStats.subtree.get(doc.id) ?? 0)}
                   </span>
                 </div>
               ))}
@@ -586,6 +663,25 @@ export function Composer({
           />
           <span className="meta">{commaNumber(countWords(sel.body))} words</span>
           <span className="divider" />
+          <button className="ghost editor-docs-trigger" onClick={() => setMobileNav((open) => !open)}>
+            Documents
+          </button>
+          <button className="ghost editor-format-trigger" onClick={() => setDrawer((d) => !d)}>
+            Format
+          </button>
+          <div style={{ position: "relative" }}>
+            <button className={`ghost editor-tools-trigger${toolsOpen ? " on" : ""}`} onClick={() => setToolsOpen((open) => !open)} aria-expanded={toolsOpen}>
+              Tools
+            </button>
+            <div className="glass fly col editor-tools-menu" style={{ opacity: toolsOpen ? 1 : 0, transform: toolsOpen ? "translateY(0)" : "translateY(-5px)", visibility: toolsOpen ? "visible" : "hidden" }}>
+              <MenuItem onClick={() => insertMarkdown("**")}>Bold <span className="menu-key">⌘B</span></MenuItem>
+              <MenuItem onClick={() => insertMarkdown("*")}>Italic <span className="menu-key">⌘I</span></MenuItem>
+              <MenuItem onClick={() => prefixLines("# ", "Heading")}>Heading</MenuItem>
+              <MenuItem onClick={() => prefixLines("> ", "A thought worth setting apart")}>Quote</MenuItem>
+              <MenuItem onClick={() => prefixLines("- ", "List item")}>List</MenuItem>
+              <MenuItem onClick={() => insertMarkdown("[", "](https://)", "Link text")}>Link</MenuItem>
+            </div>
+          </div>
           <button className="ghost" onClick={() => startTx(() => toggleDocRole(sel.id))}>
             {sel.is_note ? "Add to Content" : "Move to Notes"}
           </button>
@@ -664,6 +760,23 @@ export function Composer({
                   detectWiki(e.target.value, e.target.selectionStart);
                 }}
                 onKeyDown={(e) => {
+                  if (e.nativeEvent.isComposing) return;
+                  const mod = e.metaKey || e.ctrlKey;
+                  if (mod && e.key.toLowerCase() === "s") {
+                    e.preventDefault();
+                    void persistDoc(sel, revisionRef.current);
+                    return;
+                  }
+                  if (mod && e.key.toLowerCase() === "b") {
+                    e.preventDefault();
+                    insertMarkdown("**");
+                    return;
+                  }
+                  if (mod && e.key.toLowerCase() === "i") {
+                    e.preventDefault();
+                    insertMarkdown("*");
+                    return;
+                  }
                   if (!wiki || wikiMatches.length === 0) return;
                   if (e.key === "ArrowDown") {
                     e.preventDefault();
@@ -677,6 +790,8 @@ export function Composer({
                   }
                 }}
                 onClick={(e) => detectWiki(sel.body, e.currentTarget.selectionStart)}
+                onSelect={(e) => detectWiki(sel.body, e.currentTarget.selectionStart)}
+                onCompositionEnd={(e) => detectWiki(e.currentTarget.value, e.currentTarget.selectionStart)}
                 style={{
                   display: "block",
                   width: "100%",
