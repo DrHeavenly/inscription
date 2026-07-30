@@ -540,6 +540,23 @@ input[type="range"] {
   border-bottom: 1px solid var(--border);
 }
 
+.page-links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.page-links a {
+  min-height: 32px;
+  padding: 6px 9px;
+  border-radius: 7px;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
+.page-links a:hover { background: var(--bg-active); color: var(--text); }
+
 .search-content,
 .account-content {
   width: min(100% - 40px, 780px);
@@ -566,6 +583,61 @@ input[type="range"] {
 
 .account-content {
   max-width: 520px;
+}
+
+.account-content {
+  max-width: 800px;
+}
+
+.account-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 32px 0 12px;
+}
+
+.account-section {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px 12px 12px 4px;
+  background: var(--bg-panel);
+}
+
+.account-section > .dim {
+  margin: 8px 0 14px;
+  line-height: 1.6;
+}
+
+.account-handle {
+  margin-top: 8px;
+  font-size: 24px;
+}
+
+.account-stat {
+  margin-top: 7px;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
+.account-stat strong {
+  color: var(--text);
+}
+
+.security-section {
+  max-width: 560px;
+  margin-top: 12px;
+}
+
+.recovery-code {
+  display: block;
+  width: fit-content;
+  padding: 8px 10px;
+  border: 1px dashed var(--accent);
+  border-radius: 7px;
+  background: var(--bg-active);
+  color: var(--accent-ink);
+  font: 600 14px ui-monospace, Menlo, monospace;
+  letter-spacing: 0.06em;
 }
 
 .account-content .ghost {
@@ -1037,6 +1109,11 @@ input[type="range"] {
   gap: 1px;
 }
 
+.editor-docs-trigger,
+.mobile-nav-close {
+  display: none !important;
+}
+
 .editor-tools-menu .ghost {
   justify-content: space-between;
 }
@@ -1197,6 +1274,10 @@ input[type="range"] {
     box-shadow: 10px 0 32px var(--shade);
   }
 
+  .mobile-nav-close {
+    display: inline-flex !important;
+  }
+
   .editor-toolbar {
     padding: 8px 10px !important;
     overflow-x: auto;
@@ -1278,6 +1359,9 @@ input[type="range"] {
 }
 
 @media (max-width: 540px) {
+  .account-grid {
+    grid-template-columns: 1fr;
+  }
   .search-form {
     flex-wrap: wrap;
   }

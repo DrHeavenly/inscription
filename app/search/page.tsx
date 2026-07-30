@@ -12,7 +12,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
   return (
     <main className="search-page">
-      <header className="search-header"><Brand /></header>
+      <header className="search-header"><Brand /><nav className="page-links" aria-label="Primary"><a href="/">Feed</a><a href="/write">Write</a></nav></header>
       <section className="search-content">
         <span className="eyebrow">Discover writing</span>
         <h1 className="serif">Find a thread to follow.</h1>

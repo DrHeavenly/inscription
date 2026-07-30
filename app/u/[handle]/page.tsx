@@ -67,6 +67,7 @@ export default async function ProfilePage({
       >
         <Brand back />
         <div style={{ marginLeft: "auto", display: "flex", gap: 2 }}>
+          <Link href="/search" className="ghost">Search</Link>
           {isMe && (
             <>
               <Link href="/write" className="ghost">

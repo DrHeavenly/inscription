@@ -54,6 +54,7 @@ export function AuthForm({ signup }: { signup: boolean }) {
       )}
 
       <div className="row" style={{ gap: 8, justifyContent: "flex-end", paddingTop: 4 }}>
+        {!signup && <Link href="/login?mode=recovery" className="ghost">Forgot password?</Link>}
         <Link href={signup ? "/login" : "/login?mode=signup"} className="ghost">
           {signup ? "I have an account" : "Make one"}
         </Link>

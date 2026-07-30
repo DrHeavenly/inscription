@@ -92,6 +92,11 @@ const SCHEMA = [
      user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
      json    TEXT NOT NULL DEFAULT '{}'
    )`,
+  `CREATE TABLE IF NOT EXISTS account_recovery (
+     user_id       TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+     recovery_hash TEXT NOT NULL,
+     created_at    INTEGER NOT NULL
+   )`,
 ];
 
 /**

@@ -12,9 +12,10 @@ import {
   requireUser,
   verifyPassword,
 } from "@/lib/auth";
+import { randomBytes } from "node:crypto";
 import { countWords } from "@/lib/format";
 
-export type ActionState = { error?: string; message?: string };
+export type ActionState = { error?: string; message?: string; recoveryCode?: string };
 
 /* ————— accounts ————— */
 
@@ -76,6 +77,42 @@ export async function changePassword(_prev: ActionState, form: FormData): Promis
   if (verifyPassword(next, row.password_hash)) return { error: "Choose a new password." };
   await run("UPDATE users SET password_hash = ? WHERE id = ?", hashPassword(next), me.id);
   return { message: "Password changed." };
+}
+
+export async function createRecoveryCode(_prev: ActionState, _form: FormData): Promise<ActionState> {
+  const me = await currentUser();
+  if (!me) return { error: "Sign in to create a recovery code." };
+  const code = randomBytes(12).toString("hex").match(/.{1,4}/g)?.join("-") ?? "";
+  await run(
+    `INSERT INTO account_recovery (user_id, recovery_hash, created_at) VALUES (?, ?, ?)
+     ON CONFLICT(user_id) DO UPDATE SET recovery_hash = excluded.recovery_hash, created_at = excluded.created_at`,
+    me.id,
+    hashPassword(code),
+    now(),
+  );
+  return { message: "Save this code somewhere secure. It replaces any earlier code.", recoveryCode: code };
+}
+
+export async function resetPassword(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const handle = String(form.get("handle") ?? "").trim().toLowerCase();
+  const code = String(form.get("recoveryCode") ?? "").trim().toLowerCase();
+  const next = String(form.get("newPassword") ?? "");
+  const confirmation = String(form.get("confirmation") ?? "");
+  if (!handle || !code || !next) return { error: "Enter your handle, recovery code, and new password." };
+  if (next.length < 8) return { error: "Passwords need at least 8 characters." };
+  if (next !== confirmation) return { error: "The new passwords don't match." };
+  const user = await one<{ id: string }>("SELECT id FROM users WHERE handle = ?", handle);
+  const recovery = user
+    ? await one<{ recovery_hash: string }>("SELECT recovery_hash FROM account_recovery WHERE user_id = ?", user.id)
+    : undefined;
+  if (!user || !recovery || !verifyPassword(code, recovery.recovery_hash)) {
+    return { error: "That recovery code isn't valid." };
+  }
+  await run("UPDATE users SET password_hash = ? WHERE id = ?", hashPassword(next), user.id);
+  await run("DELETE FROM account_recovery WHERE user_id = ?", user.id);
+  await run("DELETE FROM sessions WHERE user_id = ?", user.id);
+  await createSession(user.id);
+  redirect("/");
 }
 
 /* ————— reading ————— */

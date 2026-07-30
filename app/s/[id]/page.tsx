@@ -53,6 +53,7 @@ export default async function StoryPage({ params }: { params: Promise<{ id: stri
       >
         <Brand back />
         <div className="row" style={{ marginLeft: "auto", gap: 8 }}>
+          <Link href="/search" className="ghost">Search</Link>
           {chapters.length > 1 && <ChaptersMenu chapters={chapters} currentId={post.id} />}
           {me?.id === post.author_id && (
             <Link href={`/s/${post.id}/settings`} className="ghost">

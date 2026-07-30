@@ -387,7 +387,10 @@ export function Composer({
         >
           <div className="editor-brand-row">
             <Brand />
-            <span>Text editor</span>
+            <div className="row" style={{ width: "100%" }}>
+              <span>Text editor</span>
+              <button className="ghost mobile-nav-close" style={{ marginLeft: "auto" }} onClick={() => setMobileNav(false)}>Close</button>
+            </div>
           </div>
           <div>
             <input
@@ -558,6 +561,7 @@ export function Composer({
               borderTop: "1px solid var(--border)",
             }}
           >
+            <Link href="/" className="ghost">Feed</Link>
             <button className="ghost" onClick={() => setDrawer((d) => !d)}>
                 Format
             </button>

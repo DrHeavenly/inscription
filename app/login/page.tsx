@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { AuthForm } from "./form";
 import { Brand } from "@/components/brand";
+import { RecoveryForm } from "./recovery-form";
 
 export default async function LoginPage({
   searchParams,
@@ -11,6 +12,7 @@ export default async function LoginPage({
   if (await currentUser()) redirect("/");
   const { mode } = await searchParams;
   const signup = mode === "signup";
+  const recovery = mode === "recovery";
 
   return (
     <div className="auth-shell">
@@ -30,14 +32,16 @@ export default async function LoginPage({
           className="serif"
           style={{ fontSize: 30, fontWeight: 600, lineHeight: 1.25, margin: "0 0 7px" }}
         >
-          {signup ? "Make your place" : "Welcome back"}
+          {recovery ? "Recover your account" : signup ? "Make your place" : "Welcome back"}
         </div>
         <p className="meta" style={{ margin: "0 0 24px", lineHeight: 1.6 }}>
-          {signup
+          {recovery
+            ? "Use the recovery code you created from your Account page. Resetting signs out any other sessions."
+            : signup
             ? "A handle and a password. Nothing else is required, and nothing is shared."
             : "Sign in to write, publish, and reply."}
         </p>
-        <AuthForm signup={signup} />
+        {recovery ? <RecoveryForm /> : <AuthForm signup={signup} />}
         </div>
       </div>
     </div>
