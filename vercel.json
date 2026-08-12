@@ -3,11 +3,11 @@
   "crons": [
     {
       "path": "/api/cron/affinity",
-      "schedule": "*/15 * * * *"
+      "schedule": "0 4 * * *"
     },
     {
       "path": "/api/cron/publish",
-      "schedule": "*/5 * * * *"
+      "schedule": "10 4 * * *"
     }
   ]
 }

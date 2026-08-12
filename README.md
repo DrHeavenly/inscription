@@ -73,6 +73,18 @@ The affinity job is incremental: each reader carries a `last_processed_at`
 watermark and only the hours that have closed since it are folded in. Running
 the route twice inside one hour is safe and does nothing the first run did.
 
+**Cadence, and a plan limit.** Vercel's Hobby plan runs a cron at most once a
+day, so `vercel.json` declares both jobs daily — a floor that needs no setup.
+The frequency the product wants is in `.github/workflows/cron.yml`, which calls
+the same two endpoints every fifteen minutes and needs two repository secrets,
+`CRON_SECRET` and `SITE_URL`. Both routes are idempotent, so the two schedules
+overlapping costs nothing. On a Pro plan, put the real schedules back in
+`vercel.json` and delete the workflow.
+
+Until one of those is running: `post_stats` and every reader's affinity are only
+as fresh as the last sweep, and a scheduled piece publishes at the next sweep
+rather than at its own minute.
+
 ## Backup and restore
 
 Take a backup before any migration reaches production:

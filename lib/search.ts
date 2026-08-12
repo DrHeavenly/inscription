@@ -1,5 +1,5 @@
-import { all, run } from "./db";
-import { postScope } from "./visibility";
+import { all, run } from "./db.ts";
+import { postScope } from "./visibility.ts";
 
 /**
  * Full-text search over titles, bodies and comments (§2.2's "Upgrade" row).
@@ -169,11 +169,42 @@ export async function searchComments(
 }
 
 /**
+ * Rebuilds the indexes only if they have drifted from the tables they mirror.
+ *
+ * The cheap check is a row count on each side. It catches the two ways this
+ * index can be wrong: a write path that forgot to call, and a corpus that
+ * existed before the index did — which is exactly what a deploy adding search to
+ * a live site produces, and it is silent, because an empty index is a search box
+ * that simply finds nothing.
+ *
+ * Counting rather than unconditionally rebuilding because the rebuild is two
+ * DELETEs and two INSERT…SELECTs over every post and comment on the site: cheap
+ * today, wasteful every fifteen minutes once it is not.
+ */
+export async function reindexIfDrifted(): Promise<{
+  drifted: boolean;
+  posts: number;
+  comments: number;
+}> {
+  const [counts] = await all<{ p: number; pf: number; c: number; cf: number }>(
+    `SELECT (SELECT COUNT(*) FROM posts)        AS p,
+            (SELECT COUNT(*) FROM posts_fts)    AS pf,
+            (SELECT COUNT(*) FROM comments)     AS c,
+            (SELECT COUNT(*) FROM comments_fts) AS cf`,
+  );
+  const drifted =
+    Number(counts?.p ?? 0) !== Number(counts?.pf ?? 0) ||
+    Number(counts?.c ?? 0) !== Number(counts?.cf ?? 0);
+  if (!drifted) return { drifted: false, posts: Number(counts?.pf ?? 0), comments: Number(counts?.cf ?? 0) };
+  const rebuilt = await rebuildIndex();
+  return { drifted: true, ...rebuilt };
+}
+
+/**
  * Rebuilds both indexes from the tables they mirror.
  *
- * The answer to the drift a code-written index can suffer: run it from the cron
- * and the index is never more than one interval away from the truth, whatever a
- * forgotten call path did in between.
+ * The answer to the drift a code-written index can suffer. `npm run reindex`
+ * calls it directly; the cron reaches it through `reindexIfDrifted()`.
  */
 export async function rebuildIndex(): Promise<{ posts: number; comments: number }> {
   await run("DELETE FROM posts_fts");

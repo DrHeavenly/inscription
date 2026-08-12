@@ -1,4 +1,4 @@
-import { all, one } from "./db";
+import { all, one } from "./db.ts";
 
 /**
  * The one definition of what a given reader may see.

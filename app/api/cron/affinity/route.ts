@@ -4,6 +4,7 @@ import { pruneLedger, recomputeReaders } from "@/lib/affinity";
 import { POST_STATS_TAG } from "@/lib/candidates";
 import { now } from "@/lib/db";
 import { refreshPostStats } from "@/lib/post-stats";
+import { reindexIfDrifted } from "@/lib/search";
 
 /**
  * §3.6's refresh, every fifteen minutes.
@@ -60,6 +61,11 @@ export async function GET(request: Request) {
 
   const profiles = await recomputeReaders(at);
   const pruned = await pruneLedger(at);
+  // The search index is written by the paths that write the row, so this only
+  // ever has work to do when one of them was missed — or when search was added
+  // to a site that already had writing on it, which is silent otherwise: an
+  // empty index is a search box that finds nothing and reports no error.
+  const search = await reindexIfDrifted();
 
   return cronJson({
     ok: true,
@@ -68,6 +74,7 @@ export async function GET(request: Request) {
     postStats: stats,
     profiles,
     pruned,
+    search,
   });
 }
 

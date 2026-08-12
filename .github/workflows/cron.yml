@@ -1,0 +1,46 @@
+# The real cron cadence, because Vercel's Hobby plan allows one run a day.
+#
+# vercel.json still declares both jobs daily, so the platform's own scheduler is
+# a floor that works with no setup. This runs them at the frequency the product
+# actually wants: §3.6 asks for the affinity refresh every fifteen minutes, and
+# a piece scheduled for 09:00 should not wait for tomorrow's sweep.
+#
+# Both routes are idempotent by construction — the affinity job folds in only
+# hours that have closed, and the publisher guards each flip on the same
+# conditions it selected on — so an overlap between this and Vercel's own
+# schedule does no work twice.
+#
+# Setup: add two repository secrets under Settings → Secrets → Actions.
+#   CRON_SECRET   the same value set in the Vercel project
+#   SITE_URL      https://inscription-social.vercel.app
+name: Scheduled work
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+# A long queue of these helps nobody: if a run is still going, skip the next.
+concurrency:
+  group: inscription-cron
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recompute affinity and post stats
+        run: |
+          code=$(curl -sS -o /tmp/affinity.json -w '%{http_code}' \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "${{ secrets.SITE_URL }}/api/cron/affinity")
+          echo "affinity -> $code"; cat /tmp/affinity.json; echo
+          [ "$code" = "200" ]
+
+      - name: Publish anything whose time has come
+        run: |
+          code=$(curl -sS -o /tmp/publish.json -w '%{http_code}' \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "${{ secrets.SITE_URL }}/api/cron/publish")
+          echo "publish -> $code"; cat /tmp/publish.json; echo
+          [ "$code" = "200" ]
