@@ -14,32 +14,27 @@ export default async function PostSettingsPage({ params }: { params: Promise<{ i
   if (post.author_id !== me.id) notFound();
 
   return (
-    <div style={{ minHeight: "100vh" }}>
-      <div
-        className="chrome row app-topbar"
-        style={{
-          position: "sticky",
-          top: 0,
-          zIndex: 5,
-          padding: "10px 20px",
-          borderBottom: "1px solid var(--border)",
-        }}
-      >
+    <div className="story-page">
+      <div className="chrome hstack app-topbar">
         <Link href={`/s/${post.id}`} className="ghost">
           ← {post.title}
         </Link>
       </div>
-      <div style={{ maxWidth: 520, margin: "0 auto", padding: "44px 24px 96px" }}>
-        <div className="serif" style={{ font: "400 24px/1.3 Garamond, Georgia, serif", marginBottom: 24 }}>
-          Post settings
+      {/* The settings column and its heading are the account page's, because a
+          settings page is a settings page whichever record it edits. */}
+      <div className="account-content" id="main">
+        <h1 className="serif">Post settings</h1>
+        <div className="account-grid">
+          <PostSettingsForm
+            postId={post.id}
+            note={post.note}
+            visibility={post.visibility}
+            commentsEnabled={!!post.comments_enabled}
+            handle={post.handle}
+            contentWarning={post.content_warning}
+            cwSpoilerSafe={!!post.cw_spoiler_safe}
+          />
         </div>
-        <PostSettingsForm
-          postId={post.id}
-          note={post.note}
-          visibility={post.visibility}
-          commentsEnabled={!!post.comments_enabled}
-          handle={post.handle}
-        />
       </div>
     </div>
   );

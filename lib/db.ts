@@ -1,110 +1,16 @@
 import { createClient, type Client, type InValue } from "@libsql/client";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
-
-const SCHEMA = [
-  `CREATE TABLE IF NOT EXISTS users (
-     id            TEXT PRIMARY KEY,
-     handle        TEXT NOT NULL UNIQUE,
-     password_hash TEXT NOT NULL,
-     bio           TEXT NOT NULL DEFAULT '',
-     created_at    INTEGER NOT NULL
-   )`,
-  `CREATE TABLE IF NOT EXISTS sessions (
-     id         TEXT PRIMARY KEY,
-     user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-     created_at INTEGER NOT NULL
-   )`,
-  `CREATE TABLE IF NOT EXISTS follows (
-     follower_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-     followee_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-     created_at  INTEGER NOT NULL,
-     PRIMARY KEY (follower_id, followee_id)
-   )`,
-  `CREATE TABLE IF NOT EXISTS series (
-     id          TEXT PRIMARY KEY,
-     author_id   TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-     title       TEXT NOT NULL,
-     description TEXT NOT NULL DEFAULT '',
-     created_at  INTEGER NOT NULL
-   )`,
-  // visibility: public | unlisted | draft
-  `CREATE TABLE IF NOT EXISTS posts (
-     id               TEXT PRIMARY KEY,
-     author_id        TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-     series_id        TEXT REFERENCES series(id) ON DELETE SET NULL,
-     part_no          INTEGER,
-     title            TEXT NOT NULL,
-     body             TEXT NOT NULL,
-     note             TEXT NOT NULL DEFAULT '',
-     genre            TEXT NOT NULL DEFAULT '',
-     visibility       TEXT NOT NULL DEFAULT 'public',
-     comments_enabled INTEGER NOT NULL DEFAULT 1,
-     word_count       INTEGER NOT NULL DEFAULT 0,
-     published_at     INTEGER,
-     created_at       INTEGER NOT NULL,
-     updated_at       INTEGER NOT NULL
-   )`,
-  `CREATE INDEX IF NOT EXISTS posts_author  ON posts(author_id)`,
-  `CREATE INDEX IF NOT EXISTS posts_pubdate ON posts(published_at DESC)`,
-  `CREATE TABLE IF NOT EXISTS post_tags (
-     post_id TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
-     tag     TEXT NOT NULL,
-     PRIMARY KEY (post_id, tag)
-   )`,
-  `CREATE INDEX IF NOT EXISTS post_tags_tag ON post_tags(tag)`,
-  `CREATE TABLE IF NOT EXISTS comments (
-     id         TEXT PRIMARY KEY,
-     post_id    TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
-     author_id  TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-     parent_id  TEXT REFERENCES comments(id) ON DELETE CASCADE,
-     body       TEXT NOT NULL,
-     created_at INTEGER NOT NULL
-   )`,
-  `CREATE INDEX IF NOT EXISTS comments_post ON comments(post_id)`,
-  // kind: held | beautiful | think
-  `CREATE TABLE IF NOT EXISTS reactions (
-     post_id TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
-     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-     kind    TEXT NOT NULL,
-     PRIMARY KEY (post_id, user_id, kind)
-   )`,
-  `CREATE TABLE IF NOT EXISTS projects (
-     id         TEXT PRIMARY KEY,
-     owner_id   TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-     title      TEXT NOT NULL,
-     created_at INTEGER NOT NULL
-   )`,
-  // is_note 0 = in the Content tree, 1 = a Note. parent_id nests within Content.
-  `CREATE TABLE IF NOT EXISTS docs (
-     id         TEXT PRIMARY KEY,
-     project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
-     parent_id  TEXT REFERENCES docs(id) ON DELETE CASCADE,
-     title      TEXT NOT NULL,
-     body       TEXT NOT NULL DEFAULT '',
-     position   INTEGER NOT NULL DEFAULT 0,
-     is_note    INTEGER NOT NULL DEFAULT 0,
-     created_at INTEGER NOT NULL,
-     updated_at INTEGER NOT NULL
-   )`,
-  `CREATE INDEX IF NOT EXISTS docs_project ON docs(project_id)`,
-  `CREATE TABLE IF NOT EXISTS prefs (
-     user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-     json    TEXT NOT NULL DEFAULT '{}'
-   )`,
-  `CREATE TABLE IF NOT EXISTS account_recovery (
-     user_id       TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-     recovery_hash TEXT NOT NULL,
-     created_at    INTEGER NOT NULL
-   )`,
-];
+// Explicit extension: scripts/ run under Node's type stripping, which resolves
+// specifiers literally and will not find an extensionless "./migrate".
+import { migrate } from "./migrate.ts";
 
 /**
  * One client for both environments. Locally the URL is a `file:` path, which
  * libSQL serves from disk; on Vercel it is the Turso endpoint. Nothing else in
  * the app has to know which one it is talking to.
  */
-function connectionUrl(): { url: string; authToken?: string } {
+export function connectionUrl(): { url: string; authToken?: string } {
   const remote = process.env.TURSO_DATABASE_URL ?? process.env.TURSO_CONNECTION_URL;
   if (remote) {
     return { url: remote, authToken: process.env.TURSO_AUTH_TOKEN };
@@ -128,16 +34,39 @@ function rawClient(): Client {
   return _client;
 }
 
-/** Applies the schema once per process, and only once even under concurrency. */
+/**
+ * Brings the schema up to date once per process, and only once even under
+ * concurrency. The migration runner itself is safe against two processes
+ * racing — see lib/migrate.ts — so this memo is an optimisation, not the
+ * correctness mechanism.
+ */
 export function db(): Promise<Client> {
   if (!_ready) {
     const c = rawClient();
-    _ready = (async () => {
-      for (const stmt of SCHEMA) await c.execute(stmt);
-      return c;
-    })();
+    _ready = migrate(c).then(() => c);
   }
   return _ready;
+}
+
+/* ————— test seams ————— */
+
+/**
+ * A fresh, fully migrated client against `url`, for one test file.
+ *
+ * Integration tests need their own database each — the module-level `_client`
+ * below would otherwise make every test file share one, and a test that deletes
+ * a user would break a test running beside it. Pair with `__setClient`.
+ */
+export async function __createTestDb(url: string): Promise<Client> {
+  const client = createClient({ url });
+  await migrate(client);
+  return client;
+}
+
+/** Replaces the process-wide client. Pass `null` to fall back to the real one. */
+export function __setClient(client: Client | null): void {
+  _client = client;
+  _ready = client ? Promise.resolve(client) : null;
 }
 
 // libSQL rows are array-like objects; copy each into a plain object so React can
@@ -172,6 +101,40 @@ export function uid(): string {
   return crypto.randomUUID().replace(/-/g, "").slice(0, 16);
 }
 
+/**
+ * Splits a list of ids into batches small enough to be bound as parameters.
+ *
+ * SQLite caps the number of host parameters in one statement, so any query that
+ * builds an `IN (?, ?, …)` over a set the caller did not choose the size of has
+ * to batch. It lives here, with the client, because that limit is a property of
+ * the database rather than of any one query — lib/affinity.ts and
+ * lib/post-stats.ts had grown their own identical copies of this, which is one
+ * batch size to change in two places the next time the limit matters.
+ */
+export function chunks<T>(items: readonly T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
+  return out;
+}
+
+/**
+ * The single clock seam. End-to-end runs pin it through the environment so
+ * recency-sensitive output is reproducible; unit tests can swap it outright.
+ * Everything that stamps a row goes through here rather than `Date.now()`.
+ */
+const FIXED_NOW = process.env.INSCRIPTION_FIXED_NOW
+  ? Number(process.env.INSCRIPTION_FIXED_NOW)
+  : null;
+
+let _now: () => number = FIXED_NOW !== null && Number.isFinite(FIXED_NOW)
+  ? () => FIXED_NOW
+  : () => Date.now();
+
 export function now(): number {
-  return Date.now();
+  return _now();
+}
+
+/** Overrides the clock for a test. Pass `null` to restore the default. */
+export function __setNow(fn: (() => number) | null): void {
+  _now = fn ?? (FIXED_NOW !== null && Number.isFinite(FIXED_NOW) ? () => FIXED_NOW : () => Date.now());
 }

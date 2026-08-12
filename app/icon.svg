@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- The wordmark's device: a leaf of paper with three ruled lines, squared off
+       at one corner the way the header mark is. Drawn in the graphite ramp's ink
+       on its panel so it reads on a light or a dark browser chrome without
+       needing two files. -->
+  <rect width="32" height="32" rx="2" fill="#22262e"/>
+  <rect x="8.5" y="6.5" width="15" height="19" rx="1.5" fill="none" stroke="#9fb0cf" stroke-width="1.6"/>
+  <line x1="12" y1="12" x2="20" y2="12" stroke="#dde1e8" stroke-width="1.6" stroke-linecap="round"/>
+  <line x1="12" y1="16" x2="18" y2="16" stroke="#dde1e8" stroke-width="1.6" stroke-linecap="round"/>
+  <line x1="12" y1="20" x2="15" y2="20" stroke="#dde1e8" stroke-width="1.6" stroke-linecap="round"/>
+</svg>

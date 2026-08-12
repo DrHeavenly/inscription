@@ -15,16 +15,22 @@ export function PostSettingsForm({
   note,
   visibility,
   commentsEnabled,
+  contentWarning = "",
+  cwSpoilerSafe = false,
 }: {
   postId: string;
   note: string;
   visibility: string;
   commentsEnabled: boolean;
   handle: string;
+  contentWarning?: string;
+  cwSpoilerSafe?: boolean;
 }) {
   const [state, action, pending] = useActionState(updatePostSettings, {});
   const [comments, setComments] = useState(commentsEnabled);
   const [vis, setVis] = useState(visibility);
+  const [warning, setWarning] = useState(contentWarning);
+  const [spoilerSafe, setSpoilerSafe] = useState(cwSpoilerSafe);
   const [confirming, setConfirming] = useState(false);
   const [deleting, startDelete] = useTransition();
   const router = useRouter();
@@ -36,13 +42,51 @@ export function PostSettingsForm({
         <input type="hidden" name="comments" value={comments ? "on" : "off"} />
         <input type="hidden" name="visibility" value={vis} />
 
-        <div className="col" style={{ gap: 6 }}>
-          <div className="label">Author&rsquo;s note</div>
+        <label className="col" style={{ gap: 6 }}>
+          <span className="label">Author&rsquo;s note</span>
           <textarea className="field" name="note" rows={4} defaultValue={note} />
-        </div>
+        </label>
 
-        <div className="row" style={{ gap: 10 }}>
-          <div style={{ fontSize: 13, color: "var(--text-dim)" }}>Comments</div>
+        {/* §2.5, and editable after publication for the same reason an
+            author's note is: what a piece needs to say up front is often
+            learned from the first readers. */}
+        <label className="col" style={{ gap: 6 }}>
+          <span className="label">Content warning</span>
+          <input
+            name="contentWarning"
+            className="field"
+            maxLength={140}
+            value={warning}
+            onChange={(e) => setWarning(e.target.value)}
+            placeholder="What a reader should know before starting. Leave empty for none."
+          />
+        </label>
+        {warning.trim() && (
+          <div className="hstack" style={{ gap: 10 }}>
+            <div className="meta" style={{ maxWidth: "34ch" }}>
+              Can this wording be shown on a feed row without spoiling the piece?
+            </div>
+            <button
+              type="button"
+              className={`chip${spoilerSafe ? " on" : ""}`}
+              style={{ marginLeft: "auto" }}
+              onClick={() => setSpoilerSafe(true)}
+            >
+              Yes
+            </button>
+            <button
+              type="button"
+              className={`chip${!spoilerSafe ? " on" : ""}`}
+              onClick={() => setSpoilerSafe(false)}
+            >
+              No
+            </button>
+          </div>
+        )}
+        <input type="hidden" name="cwSpoilerSafe" value={spoilerSafe ? "on" : "off"} />
+
+        <div className="hstack" style={{ gap: 10 }}>
+          <div className="label">Comments</div>
           <button
             type="button"
             className={`chip${comments ? " on" : ""}`}
@@ -76,23 +120,27 @@ export function PostSettingsForm({
           </div>
         </div>
 
-        <div className="row" style={{ gap: 8 }}>
+        <div className="hstack" style={{ gap: 8 }}>
           <button className="ghost" disabled={pending}>
             {pending ? "Saving…" : "Save"}
           </button>
           <button type="button" className="ghost" onClick={() => router.push(`/s/${postId}`)}>
             Back to the piece
           </button>
-          {state.error && <span className="meta">{state.error}</span>}
+          {state.error && (
+            <span className="form-error" role="alert">
+              {state.error}
+            </span>
+          )}
         </div>
       </form>
 
-      <div style={{ marginTop: 40, paddingTop: 20, borderTop: "1px solid var(--border)" }}>
+      <div className="story-section">
         {confirming ? (
           <div className="col" style={{ gap: 8 }}>
-            <div style={{ fontSize: 14 }}>Delete this piece and every comment on it?</div>
+            <div>Delete this piece and every comment on it?</div>
             <div className="meta">This cannot be undone.</div>
-            <div className="row" style={{ gap: 8, marginTop: 4 }}>
+            <div className="hstack" style={{ gap: 8, marginTop: 4 }}>
               <button className="ghost" onClick={() => setConfirming(false)}>
                 Cancel
               </button>

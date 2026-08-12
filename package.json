@@ -7,7 +7,18 @@
     "build": "next build",
     "start": "next start",
     "seed": "node --experimental-strip-types scripts/seed.ts",
-    "reset": "rm -f data/inscription.db && npm run seed"
+    "reset": "rm -f data/inscription.db && npm run seed",
+    "backup": "node --experimental-strip-types scripts/backup.ts",
+    "migrate": "node --experimental-strip-types scripts/migrate.ts",
+    "migrate:status": "node --experimental-strip-types scripts/migrate.ts --status",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "gate": "npm run typecheck && npm run lint && npm run test && npm run build && npm run test:e2e && npm run test:a11y",
+    "test:e2e": "playwright test --project=e2e",
+    "test:a11y": "playwright test --project=a11y"
   },
   "dependencies": {
     "@libsql/client": "^0.17.4",
@@ -16,9 +27,16 @@
     "react-dom": "^19.1.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.10.2",
+    "@eslint/eslintrc": "3.3.6",
+    "@playwright/test": "1.56.1",
     "@types/node": "^24.5.2",
     "@types/react": "^19.1.13",
     "@types/react-dom": "^19.1.9",
-    "typescript": "^5.9.2"
+    "@vitest/coverage-v8": "4.1.10",
+    "eslint": "9.39.5",
+    "eslint-config-next": "15.5.4",
+    "typescript": "^5.9.2",
+    "vitest": "4.1.10"
   }
 }

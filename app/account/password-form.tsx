@@ -6,17 +6,17 @@ import { changePassword } from "@/app/actions";
 export function PasswordForm() {
   const [state, action, pending] = useActionState(changePassword, {});
   return (
-    <form action={action} className="col" style={{ gap: 16 }}>
-      <div className="col" style={{ gap: 6 }}>
+    <form action={action} className="col" style={{ gap: "1rem" }}>
+      <div className="col" style={{ gap: "0.375rem" }}>
         <label className="label" htmlFor="currentPassword">Current password</label>
         <input id="currentPassword" name="currentPassword" type="password" className="field" autoComplete="current-password" required />
       </div>
-      <div className="col" style={{ gap: 6 }}>
+      <div className="col" style={{ gap: "0.375rem" }}>
         <label className="label" htmlFor="newPassword">New password</label>
         <input id="newPassword" name="newPassword" type="password" className="field" autoComplete="new-password" minLength={8} required />
         <span className="meta">Use at least 8 characters.</span>
       </div>
-      <div className="col" style={{ gap: 6 }}>
+      <div className="col" style={{ gap: "0.375rem" }}>
         <label className="label" htmlFor="confirmation">Confirm new password</label>
         <input id="confirmation" name="confirmation" type="password" className="field" autoComplete="new-password" minLength={8} required />
       </div>

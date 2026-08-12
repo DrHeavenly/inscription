@@ -8,8 +8,8 @@ export function AuthForm({ signup }: { signup: boolean }) {
   const [state, action, pending] = useActionState(signup ? signUp : signIn, {});
 
   return (
-    <form action={action} className="col" style={{ gap: 16 }}>
-      <div className="col" style={{ gap: 6 }}>
+    <form action={action} className="col" style={{ gap: "1rem" }}>
+      <div className="col" style={{ gap: "0.375rem" }}>
         <label className="label" htmlFor="handle">
           Handle
         </label>
@@ -24,7 +24,7 @@ export function AuthForm({ signup }: { signup: boolean }) {
         />
       </div>
 
-      <div className="col" style={{ gap: 6 }}>
+      <div className="col" style={{ gap: "0.375rem" }}>
         <label className="label" htmlFor="password">
           Password
         </label>
@@ -39,21 +39,21 @@ export function AuthForm({ signup }: { signup: boolean }) {
       </div>
 
       {signup && (
-        <div className="col" style={{ gap: 6 }}>
+        <div className="col" style={{ gap: "0.375rem" }}>
           <label className="label" htmlFor="bio">
-            Bio <span style={{ textTransform: "none", letterSpacing: 0 }}>(optional)</span>
+            Bio <span className="dim">(optional)</span>
           </label>
           <textarea id="bio" name="bio" className="field" rows={3} />
         </div>
       )}
 
       {state.error && (
-        <div style={{ fontSize: 13, color: "var(--danger)" }} role="alert">
+        <div className="form-error" role="alert">
           {state.error}
         </div>
       )}
 
-      <div className="row" style={{ gap: 8, justifyContent: "flex-end", paddingTop: 4 }}>
+      <div className="hstack" style={{ justifyContent: "flex-end", paddingTop: "0.25rem" }}>
         {!signup && <Link href="/login?mode=recovery" className="ghost">Forgot password?</Link>}
         <Link href={signup ? "/login" : "/login?mode=signup"} className="ghost">
           {signup ? "I have an account" : "Make one"}

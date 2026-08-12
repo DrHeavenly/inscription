@@ -6,8 +6,8 @@ import { createRecoveryCode } from "@/app/actions";
 export function RecoveryCodeForm() {
   const [state, action, pending] = useActionState(createRecoveryCode, {});
   return (
-    <form action={action} className="col" style={{ gap: 10 }}>
-      <p className="meta" style={{ margin: 0, lineHeight: 1.6 }}>
+    <form action={action} className="col" style={{ gap: "0.625rem" }}>
+      <p className="meta" style={{ margin: 0 }}>
         Create a one-time recovery code for the signed-out reset screen. Keep it in a password manager; we never show it again.
       </p>
       {state.recoveryCode && <output className="recovery-code">{state.recoveryCode}</output>}

@@ -1,6 +1,7 @@
 node_modules/
 .next/
 out/
+coverage/
 data/
 *.db
 *.db-journal
@@ -10,3 +11,7 @@ data/
 next-env.d.ts
 *.tsbuildinfo
 .vercel
+test-results/
+playwright-report/
+blob-report/
+.playwright/

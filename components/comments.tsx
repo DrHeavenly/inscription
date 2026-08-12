@@ -1,10 +1,17 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { Fragment, useActionState, useState, useTransition } from "react";
 import Link from "next/link";
 import { addComment, deleteComment } from "@/app/actions";
-import { relativeTime } from "@/lib/format";
+import { mentionSegments, relativeTime } from "@/lib/format";
 import type { CommentNode } from "@/lib/posts";
+import { ReportButton } from "./safety-controls";
+
+/* The indent stops after three levels — deeper than that and a reply is one
+   word per line on a phone. The cap itself lives in `.comment-replies` in
+   globals.css; this is the same number, restated so a flattened reply can say
+   whose remark it answers instead of showing it by position. */
+const FLAT_DEPTH = 4;
 
 export function CommentForm({
   postId,
@@ -44,22 +51,14 @@ export function CommentForm({
       {parentId && <input type="hidden" name="parentId" value={parentId} />}
       <textarea
         name="body"
+        className="field"
         rows={compact ? 2 : 2}
         placeholder={placeholder}
+        aria-label={placeholder}
         value={body}
         onChange={(e) => setBody(e.target.value)}
-        style={{
-          width: "100%",
-          border: 0,
-          background: "transparent",
-          color: "var(--text)",
-          resize: "none",
-          outline: "none",
-          padding: 0,
-          font: "14px/1.6 system-ui, -apple-system, sans-serif",
-        }}
       />
-      <div style={{ display: "flex", gap: 2, alignItems: "center" }}>
+      <div className="comment-actions" style={{ alignItems: "center", marginTop: "0.5rem" }}>
         <button className="ghost" disabled={pending || !body.trim()}>
           {pending ? "Posting…" : "Post"}
         </button>
@@ -74,6 +73,31 @@ export function CommentForm({
   );
 }
 
+/**
+ * A remark, with the people it names linked to.
+ *
+ * The body is React children throughout — a string is a string and a mention is
+ * a `<Link>` — so nothing is ever interpolated into markup and the escaping
+ * rule in lib/markdown.ts is not in play here at all. `mentions` is the set the
+ * server resolved against real accounts (`lib/notifications.ts`); an `@word`
+ * outside it renders as the text it always was, whatever it looks like.
+ */
+function CommentBody({ body, mentions }: { body: string; mentions: string[] }) {
+  return (
+    <p className="comment-body">
+      {mentionSegments(body, mentions).map((part, i) =>
+        part.handle ? (
+          <Link key={i} href={`/u/${part.handle}`}>
+            @{part.handle}
+          </Link>
+        ) : (
+          <Fragment key={i}>{part.text}</Fragment>
+        ),
+      )}
+    </p>
+  );
+}
+
 export function CommentThread({
   nodes,
   postId,
@@ -82,6 +106,7 @@ export function CommentThread({
   now,
   authorId,
   depth = 0,
+  parentHandle,
 }: {
   nodes: CommentNode[];
   postId: string;
@@ -90,9 +115,10 @@ export function CommentThread({
   now: number;
   authorId: string;
   depth?: number;
+  parentHandle?: string;
 }) {
   return (
-    <div className="col" style={{ gap: depth === 0 ? 22 : 18 }}>
+    <div className="comment-thread">
       {nodes.map((c) => (
         <Comment
           key={c.id}
@@ -103,6 +129,7 @@ export function CommentThread({
           now={now}
           authorId={authorId}
           depth={depth}
+          parentHandle={parentHandle}
         />
       ))}
     </div>
@@ -117,6 +144,7 @@ function Comment({
   now,
   authorId,
   depth,
+  parentHandle,
 }: {
   node: CommentNode;
   postId: string;
@@ -125,25 +153,24 @@ function Comment({
   now: number;
   authorId: string;
   depth: number;
+  parentHandle?: string;
 }) {
   const [replying, setReplying] = useState(false);
   const [pending, start] = useTransition();
-  const size = depth === 0 ? 24 : depth === 1 ? 22 : 20;
 
   return (
-    <div style={{ display: "flex", gap: 10 }}>
-      <div className="avatar" style={{ width: size, height: size }} />
-      <div style={{ minWidth: 0, flex: 1 }}>
-        <div className="meta" style={{ marginBottom: 4 }}>
-          <Link href={`/u/${node.handle}`} style={{ color: "var(--text)" }}>
-            {node.handle}
-          </Link>
+    <div className="comment">
+      <div className="avatar" />
+      <div className="comment-main">
+        <div className="meta" style={{ marginBottom: "0.25rem" }}>
+          <Link href={`/u/${node.handle}`}>{node.handle}</Link>
           {" · "}
           {relativeTime(node.created_at, now)}
           {node.author_id === authorId && " · author"}
+          {depth >= FLAT_DEPTH && parentHandle && ` · in reply to ${parentHandle}`}
         </div>
-        <p style={{ margin: "0 0 6px", fontSize: depth === 0 ? 14 : 13, lineHeight: 1.6 }}>{node.body}</p>
-        <div style={{ display: "flex", gap: 2 }}>
+        <CommentBody body={node.body} mentions={node.mentions} />
+        <div className="comment-actions">
           {signedIn && (
             <button className="ghost" onClick={() => setReplying((r) => !r)}>
               Reply
@@ -158,10 +185,21 @@ function Comment({
               Delete
             </button>
           )}
+          {/* §2.5. Only on someone else's remark, and only for a reader who
+              could act on the answer — reporting your own words is a mistake
+              the action refuses anyway. */}
+          {signedIn && meId !== node.author_id && (
+            <ReportButton
+              targetType="comment"
+              targetId={node.id}
+              what={`this reply from ${node.handle}`}
+              signedIn
+            />
+          )}
         </div>
 
         {replying && (
-          <div style={{ marginTop: 10 }}>
+          <div style={{ marginTop: "0.625rem" }}>
             <CommentForm
               postId={postId}
               parentId={node.id}
@@ -174,13 +212,7 @@ function Comment({
         )}
 
         {node.children.length > 0 && (
-          <div
-            style={{
-              marginTop: 18,
-              paddingLeft: 14,
-              borderLeft: "1px solid var(--border)",
-            }}
-          >
+          <div className="comment-replies">
             <CommentThread
               nodes={node.children}
               postId={postId}
@@ -189,6 +221,7 @@ function Comment({
               now={now}
               authorId={authorId}
               depth={depth + 1}
+              parentHandle={node.handle}
             />
           </div>
         )}

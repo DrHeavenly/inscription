@@ -26,22 +26,23 @@ export default async function LoginPage({
         <small>Stories, essays, journals, serials, and everything between.</small>
       </div>
       <div className="auth-panel">
-        <div style={{ width: "100%", maxWidth: 360 }}>
-        <div className="auth-mobile-brand"><Brand /></div>
-        <div
-          className="serif"
-          style={{ fontSize: 30, fontWeight: 600, lineHeight: 1.25, margin: "0 0 7px" }}
-        >
-          {recovery ? "Recover your account" : signup ? "Make your place" : "Welcome back"}
-        </div>
-        <p className="meta" style={{ margin: "0 0 24px", lineHeight: 1.6 }}>
-          {recovery
-            ? "Use the recovery code you created from your Account page. Resetting signs out any other sessions."
-            : signup
-            ? "A handle and a password. Nothing else is required, and nothing is shared."
-            : "Sign in to write, publish, and reply."}
-        </p>
-        {recovery ? <RecoveryForm /> : <AuthForm signup={signup} />}
+        <div id="main" style={{ width: "100%", maxWidth: "22.5rem" }}>
+          <div className="auth-mobile-brand">
+            <Brand />
+          </div>
+          {/* Below 900px the masthead beside this panel is display:none, so this
+              is the only heading the page has on a phone. */}
+          <h1 className="auth-title">
+            {recovery ? "Recover your account" : signup ? "Make your place" : "Welcome back"}
+          </h1>
+          <p className="meta" style={{ margin: "0 0 1.5rem" }}>
+            {recovery
+              ? "Use the recovery code you created from your Account page. Resetting signs out any other sessions."
+              : signup
+                ? "A handle and a password. Nothing else is required, and nothing is shared."
+                : "Sign in to write, publish, and reply."}
+          </p>
+          {recovery ? <RecoveryForm /> : <AuthForm signup={signup} />}
         </div>
       </div>
     </div>

@@ -29,27 +29,32 @@ export function ChaptersMenu({
 
   return (
     <div ref={ref} style={{ position: "relative" }}>
-      <button className={`ghost${open ? " on" : ""}`} onClick={() => setOpen((o) => !o)}>
+      <button
+        className={`ghost${open ? " on" : ""}`}
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+      >
         Chapters
       </button>
+      {/* Anchored to the button that opened it, so the hairline and the
+          translucent panel are enough to lift it off the page; the shadow and
+          the radius it used to carry both belonged to the card vocabulary. */}
       <div
-        className="glass fly col"
+        className="glass fly col chapters-menu"
         style={{
           position: "absolute",
           top: "100%",
           right: 0,
-          marginTop: 4,
-          width: 260,
-          maxHeight: 320,
+          marginTop: "0.25rem",
+          width: "16.25rem",
+          maxHeight: "20rem",
           overflowY: "auto",
           zIndex: 30,
-          padding: 6,
-          borderRadius: 12,
-          boxShadow: "0 4px 16px var(--shade)",
+          padding: "0.25rem",
+          gap: 1,
           opacity: open ? 1 : 0,
           transform: open ? "translateY(0)" : "translateY(6px)",
           visibility: open ? "visible" : "hidden",
-          gap: 1,
         }}
       >
         {chapters.map((c) => (
@@ -57,7 +62,7 @@ export function ChaptersMenu({
             key={c.id}
             href={`/s/${c.id}`}
             className={`ghost${c.id === currentId ? " on" : ""}`}
-            style={{ fontSize: 13, display: "block", padding: "4px 8px" }}
+            aria-current={c.id === currentId ? "page" : undefined}
           >
             {c.part_no ? `${c.part_no}. ` : ""}
             {c.title}
