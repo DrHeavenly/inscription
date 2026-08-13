@@ -56,13 +56,13 @@ database it is about to touch, and marks a remote one.
 Every mutation is a Server Action. The three exceptions are HTTP endpoints only
 because a scheduler and a monitor have no session to act under:
 
-- `GET /api/cron/affinity` — every fifteen minutes, declared in `vercel.json`.
+- `GET /api/cron/affinity` — daily, declared in `vercel.json`.
   It recomputes `post_stats` for the pieces touched since its last run, brings
   each reader's affinity and profile up to the last closed hour, and prunes
   reading events past 180 days and feed dedup past 24 hours. It requires
   `Authorization: Bearer $CRON_SECRET` and answers 401 without it, 503 when the
   deployment has no secret configured.
-- `GET /api/cron/publish` — every five minutes. It publishes drafts whose
+- `GET /api/cron/publish` — daily, declared in `vercel.json`. It publishes drafts whose
   `publish_at` has passed, indexes them for search, and tells the author and
   their followers. Guarded on the same conditions it selected on, so two
   overlapping runs publish and announce a piece once. Same secret, same answers.
@@ -74,12 +74,16 @@ watermark and only the hours that have closed since it are folded in. Running
 the route twice inside one hour is safe and does nothing the first run did.
 
 **Cadence, and a plan limit.** Vercel's Hobby plan runs a cron at most once a
-day, so `vercel.json` declares both jobs daily — a floor that needs no setup.
-The frequency the product wants is in `.github/workflows/cron.yml`, which calls
-the same two endpoints every fifteen minutes and needs two repository secrets,
-`CRON_SECRET` and `SITE_URL`. Both routes are idempotent, so the two schedules
-overlapping costs nothing. On a Pro plan, put the real schedules back in
-`vercel.json` and delete the workflow.
+day, so `vercel.json` declares both jobs daily. That is below what the product
+wants — §3.6 asks for an affinity refresh every fifteen minutes, and a piece
+scheduled for 09:00 should not wait for tomorrow's sweep — but it is the most
+Hobby allows, and it needs no setup beyond `CRON_SECRET` on the deployment.
+
+A GitHub Actions workflow used to call the same two endpoints every fifteen
+minutes; it was removed because it needs repository secrets that were never set
+and failed noisily without them. Both routes are idempotent, so any external
+scheduler can hit them on top of Vercel's without doubling work. On a Pro plan,
+put the real schedules directly in `vercel.json`.
 
 Until one of those is running: `post_stats` and every reader's affinity are only
 as fresh as the last sweep, and a scheduled piece publishes at the next sweep
