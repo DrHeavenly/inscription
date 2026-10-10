@@ -3,8 +3,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 export const THEMES = [
-  { id: "dusk", label: "Dusk" },
-  { id: "paper", label: "Paper" },
+  { id: "paper", label: "Vellum" },
+  { id: "dusk", label: "Lamplight" },
   { id: "oled", label: "Night" },
 ] as const;
 
@@ -22,15 +22,15 @@ const THEME_MIGRATION: Record<string, string> = {
 };
 
 export function resolveTheme(stored: unknown): string {
-  return (typeof stored === "string" && THEME_MIGRATION[stored]) || "dusk";
+  return (typeof stored === "string" && THEME_MIGRATION[stored]) || "paper";
 }
 
 /** The site's own serif first, then system and web-safe faces. Nothing here is
- *  downloaded at read time: Source Serif 4 is self-hosted by next/font at build
+ *  downloaded at read time: Newsreader is self-hosted by next/font at build
  *  time and reached through the same custom property the rest of the site sets
  *  prose in, so choosing it costs no request and the rest cost none either. */
 export const FONTS = [
-  { value: "var(--font-serif)", label: "Source Serif 4" },
+  { value: "var(--font-serif)", label: "Newsreader" },
   { value: "Georgia, serif", label: "Georgia" },
   { value: "Garamond, Georgia, serif", label: "Garamond" },
   { value: 'Palatino, "Palatino Linotype", serif', label: "Palatino" },
@@ -45,7 +45,7 @@ export const TEMPLATES = [
   {
     id: "novel",
     label: "Novel (6×9)",
-    desc: "6in page, 0.75in margins · Source Serif 4 17px / 1.8",
+    desc: "6in page, 0.75in margins · Newsreader 17px / 1.8",
     font: "var(--font-serif)",
     size: 17,
     lh: 1.8,
@@ -112,7 +112,7 @@ export type Prefs = {
 export type TypeScope = "reader" | "writer";
 
 const DEFAULTS: Prefs = {
-  theme: "dusk",
+  theme: "paper",
   // §1.4's prose body: 1rem at 1.8, which is what --text-zoom of exactly 1 and
   // an untouched line height mean. A fresh install reads the shape the type
   // scale describes rather than a shape nobody chose.
@@ -144,6 +144,10 @@ const PrefsContext = createContext<Ctx | null>(null);
 
 export function PrefsProvider({ children }: { children: React.ReactNode }) {
   const [prefs, setPrefs] = useState<Prefs>(DEFAULTS);
+  // Whether the stored preferences have been read. Until they have, `prefs` is
+  // the defaults, and writing the default theme to <html> would undo what
+  // THEME_SCRIPT already set before paint — one frame of the wrong theme.
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     try {
@@ -155,6 +159,7 @@ export function PrefsProvider({ children }: { children: React.ReactNode }) {
     } catch {
       /* corrupt or unavailable storage falls back to defaults */
     }
+    setLoaded(true);
   }, []);
 
   const set = useCallback((patch: Partial<Prefs>) => {
@@ -170,8 +175,9 @@ export function PrefsProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (!loaded) return;
     document.documentElement.setAttribute("data-theme", prefs.theme);
-  }, [prefs.theme]);
+  }, [loaded, prefs.theme]);
 
   // An imported face is registered once and then referenced by family name.
   useEffect(() => {
@@ -223,4 +229,4 @@ export const THEME_SCRIPT = `try{var m=${JSON.stringify(
   THEME_MIGRATION,
 )};var p=JSON.parse(localStorage.getItem(${JSON.stringify(
   KEY,
-)})||"{}");document.documentElement.setAttribute("data-theme",m[p.theme]||"dusk")}catch(e){document.documentElement.setAttribute("data-theme","dusk")}`;
+)})||"{}");document.documentElement.setAttribute("data-theme",m[p.theme]||"paper")}catch(e){document.documentElement.setAttribute("data-theme","paper")}`;

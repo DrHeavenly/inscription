@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Brand } from "@/components/brand";
 import { BlockButton, MuteButton } from "@/components/safety-controls";
 import { activeSessions, currentUser } from "@/lib/auth";
 import { now, one } from "@/lib/db";
@@ -13,6 +12,7 @@ import { signOutEverywhere } from "@/app/actions";
 import { ClearHistory } from "@/app/library/history/clear-history";
 import { PasswordForm } from "./password-form";
 import { RecoveryCodeForm } from "./recovery-code-form";
+import { SiteHeader } from "@/components/site-header";
 
 export default async function AccountPage() {
   const me = await currentUser();
@@ -39,7 +39,7 @@ export default async function AccountPage() {
   const weight = Math.round(trust(taste.signalMass, DEFAULT_RANK_CONFIG) * 100);
   return (
     <main className="account-page">
-      <header className="search-header"><Brand /><nav className="page-links" aria-label="Primary"><Link href="/">Feed</Link><Link href="/write">Write</Link><Link href="/library">Library</Link><Link href={`/u/${me.handle}`}>Profile</Link></nav></header>
+      <SiteHeader current="account" />
       <section className="account-content" id="main">
         <span className="eyebrow">Your account</span>
         <h1 className="serif">A home for your writing.</h1>

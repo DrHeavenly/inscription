@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { Brand } from "@/components/brand";
 import { currentUser } from "@/lib/auth";
 import { now } from "@/lib/db";
 import { newWriters, recentlyFinishedSeries, tagDirectory } from "@/lib/explore";
 import { absoluteDate, plural } from "@/lib/format";
+import { SiteHeader } from "@/components/site-header";
 
 export const metadata = { title: "Explore" };
 
@@ -20,14 +20,7 @@ export default async function ExplorePage() {
 
   return (
     <main className="search-page">
-      <header className="search-header">
-        <Brand />
-        <nav className="page-links" aria-label="Primary">
-          <Link href="/">Feed</Link>
-          <Link href="/search">Search</Link>
-          <Link href="/write">Write</Link>
-        </nav>
-      </header>
+      <SiteHeader current="explore" />
 
       <section className="search-content" id="main">
         <span className="eyebrow">Explore</span>

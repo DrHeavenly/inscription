@@ -86,20 +86,31 @@ Run `npm run gate` before handing off code changes.
 ## Interface
 
 - Use the tokens and shared classes in `app/globals.css`.
-- The chrome is achromatic: one cool graphite ramp at hue ≈220, held at very low
-  chroma. Colour is semantic, never decorative — `--accent` for interaction,
-  `--ember` for work in progress, `--danger` for loss. Every border, hover,
-  divider and inset comes from `--rule`, `--rule-strong` or `--hover`, and
-  `--text-ghost` is the ramp's 3:1 step for a control's own boundary.
+- The system is "rubric": ink on a warm, uncoated page. Grounds, hairlines and
+  labels come from one warm neutral ramp. Colour is semantic, never
+  decorative — `--accent` (rubric red) for interaction, the current place and
+  the wordmark's initial; `--ember` (ochre) for work in progress; `--danger`
+  for loss, always paired with a word. Every border, hover, divider and inset
+  comes from `--rule`, `--rule-strong` or `--hover`, and `--text-ghost` is the
+  ramp's 3:1 step for a control's own boundary.
+- Three themes: `paper` (Vellum, the default), `dusk` (Lamplight) and `oled`
+  (Night). The ids are stored preferences; do not rename them.
 - No raw hex or `rgba()` outside the `:root` / `[data-theme]` blocks.
 - Border radius is 0 everywhere except the 1px on the shared focus ring.
-- Prose is serif; interface text is sans-serif.
+- Four faces, one job each: Newsreader (`--font-serif`) for prose, Instrument
+  Serif (`--font-display`) for titles and figures and never below 1.5rem,
+  Instrument Sans (`--font-sans`) for interface, Plex Mono (`--font-mono`) for
+  folios, counts, dates and small tracked labels.
+- Every reading-side page hangs under `<SiteHeader>` from
+  `components/site-header.tsx`; pass page-specific controls as children rather
+  than writing a new header.
 - Favor quiet rows and restrained surfaces over dashboard card grids.
 - Avoid gamification, streaks, vanity metrics, decorative animation, excessive
   gradients, emoji-heavy UI, and toast notifications.
 - Empty states should be brief text, not illustrations or onboarding panels.
 - Editor templates change formatting only, never document structure.
-- Portal fixed overlays triggered inside `.chrome` to `document.body`.
+- Portal fixed overlays triggered inside `.chrome` or `.masthead` to
+  `document.body`.
 
 ## A note on the `§` references in comments
 

@@ -1,164 +1,139 @@
-/* Colour belongs to the things you deliberately look at, and never to the
-   surface you read through. So the chrome is achromatic: page, panel, every
-   hairline, every hover and the type itself are one cool graphite ramp around
-   hue 220, held at very low chroma. Nothing in the interface changes hue, and
-   what colour is left is semantic — accent for interaction, ember for work in
-   progress, danger for loss.
+/* Inscription — the rubric system.
 
-   The dark ground is a slate rather than a black. Near-black under near-white
-   runs about 18:1 and halates; it reads as a lit screen instead of a lit page.
-   Body text is graded to roughly 9:1 and headings to about 11:1, which is where
-   an hour of reading stops glaring. Ratios below are against --bg, with the
-   figure on --bg-panel in brackets, since a label on a panel is the worst case
-   and the one that has to hold up. */
+   The page is a page: a warm, uncoated sheet with ink on it. Everything the
+   reader looks *through* — grounds, hairlines, labels — is drawn from one warm
+   neutral ramp, and colour is spent only where it means something. The accent
+   is rubric red, the vermilion a scribe used for the first letter of a text and
+   for whatever a reader was meant to act on; here it is interaction, the
+   current place and the one initial in the wordmark. Ochre (--ember) is work in
+   progress. Crimson (--danger) is loss, and always arrives with a word.
+
+   Four faces, each with one job. Newsreader sets prose. Instrument Serif sets
+   display — titles, the masthead, figures that are meant to be looked at — and
+   never runs below 1.5rem. Instrument Sans is the interface. Plex Mono is the
+   index voice: folios, counts, dates and small tracked labels.
+
+   Contrast figures are vs --bg, --bg-panel and --bg-sunken. */
 
 :root,
-[data-theme="dusk"] {
-  color-scheme: dark;
-
-  /* Three flat surfaces, far enough apart to be told apart without a border:
-     the page, the panel prose and rows sit on, and an inset. */
-  --bg: #22262e;
-  --bg-panel: #2a2f38;
-  --bg-sunken: #1b1f26;
-
-  --ink: #dde1e8; /* 11.56 [10.25] — headings, titles, emphasis */
-  --text: #c3c9d3; /*  9.11  [8.08] — prose and body copy */
-  --text-muted: #a6aeba; /*  6.78  [6.01] — bylines, secondary prose */
-  --text-faint: #969eac; /*  5.62  [4.98] — 11px eyebrows, clears 4.5 with room */
-  /* The 3:1 step. Never load-bearing text, but it is the one tone in the ramp
-     that clears WCAG's non-text floor on every ground, so control boundaries
-     are drawn in it: 3.77 on the page, 3.34 on a panel, 4.11 on an inset. */
-  --text-ghost: #787f8d;
-
-  /* Interaction, and nothing else: the focus ring, a link's hover, an active
-     row. Cool enough to sit beside a column of prose without being found first. */
-  --accent: #9fb0cf;
-  --accent-dim: rgba(159, 176, 207, 0.16);
-
-  --ember: #dcae74; /* work in progress, draft badges */
-  --ember-dim: rgba(220, 174, 116, 0.16);
-  --danger: #d98a83; /* loss and error, graded for a slate ground */
-
-  /* Structure is achromatic. Every hairline, hover and inset comes from these
-     four, which is what stops the chrome from carrying a hue. */
-  --rule: rgba(200, 210, 226, 0.13);
-  --rule-strong: rgba(200, 210, 226, 0.26);
-  --hover: rgba(200, 210, 226, 0.05);
-  --selection: rgba(140, 160, 195, 0.32);
-
-  --inverse: #eef1f7;
-  --inverse-ink: #22262e;
-
-  /* The system uses hairlines and surface lift instead of shadow. The single
-     exception is a panel that floats over content — the mobile drawer — which
-     needs to read as detached rather than inset. */
-  --shadow-float: rgba(0, 0, 0, 0.5);
-}
-
 [data-theme="paper"] {
   color-scheme: light;
 
-  --bg: #eef0f4;
-  --bg-panel: #f7f8fa;
-  --bg-sunken: #e3e6eb;
+  --bg: #f3eee4;
+  --bg-panel: #faf7f0;
+  --bg-sunken: #e8e1d3;
 
-  /* Every figure here was measured against the three surfaces above rather than
-     copied from the target column, and each tone was then re-derived by scaling
-     its linear luminance until it hit the target — which holds the hue and the
-     chroma of the original exactly and moves only the lightness. The three
-     figures are vs --bg, --bg-panel and --bg-sunken, because a label on an
-     inset is the worst case here and the one that has to clear 4.5. */
-  --ink: #292e37; /* 11.95 12.83 10.90 — target 12.0 */
-  --text: #3b4250; /*  8.84  9.50  8.07 — target  8.9 */
-  --text-muted: #4e5664; /*  6.48  6.96  5.91 — target  6.5 */
-  --text-faint: #5b626f; /*  5.38  5.78  4.91 — target  5.4 */
-  --text-ghost: #757c88; /*  3.68  3.96  3.36 — target  3.7, the 3:1 step */
+  --ink: #1c1915; /* 15.1 16.4 13.5 */
+  --text: #2e2922; /* 12.5 13.5 11.1 */
+  --text-muted: #574f43; /*  7.0  7.5  6.2 */
+  --text-faint: #665d50; /*  5.6  6.1  5.0 */
+  --text-ghost: #857b6c; /*  3.6  3.9  3.2 — the 3:1 step, for control edges */
 
-  --accent: #4a5f86; /* 5.62 6.04 5.13 */
-  --accent-dim: rgba(74, 95, 134, 0.14);
+  --accent: #a8361b; /* 5.7 6.1 5.0 */
+  --accent-dim: rgba(168, 54, 27, 0.09);
+  --on-accent: #fbf7ef; /* 6.1 on --accent */
 
-  /* Graded a shade darker than the brief's #8a6329 so a draft badge on an inset
-     clears 4.5 rather than landing at 4.31. */
-  --ember: #845f27; /* 5.05 5.42 4.60 */
-  --ember-dim: rgba(132, 95, 39, 0.14);
-  --danger: #a1443c; /* 5.40 5.80 4.93 */
+  --ember: #85560f; /* 5.5 5.9 4.8 */
+  --ember-dim: rgba(133, 86, 15, 0.1);
+  --danger: #a3203f; /* 6.4 6.9 5.7 */
 
-  --rule: rgba(30, 40, 60, 0.14);
-  --rule-strong: rgba(30, 40, 60, 0.28);
-  --hover: rgba(30, 40, 60, 0.045);
-  --selection: rgba(90, 120, 175, 0.26);
+  --rule: rgba(60, 45, 25, 0.15);
+  --rule-strong: rgba(60, 45, 25, 0.34);
+  --hover: rgba(60, 45, 25, 0.045);
+  --selection: rgba(168, 54, 27, 0.18);
 
-  --inverse: #1c2027;
-  --inverse-ink: #eef0f4;
+  --inverse: #1c1915;
+  --inverse-ink: #f3eee4;
 
-  --shadow-float: rgba(20, 26, 38, 0.22);
+  --shadow-float: rgba(40, 28, 12, 0.18);
 }
 
-/* Identical to dusk apart from the ground, which drops to true black so the
-   panel is the only lit thing. The hairline alpha goes up because no alpha over
-   #000 can reach the presence it has over a slate — measured, --rule still only
-   separates at 1.32 here against dusk's 1.37, and 0.16 is as far as it can be
-   pushed before it stops reading as a hairline and starts reading as a border.
-   Anything that has to be told apart at 3:1 uses --text-ghost instead. */
+/* Lamplight: the same page read by a lamp. Warm umber rather than black,
+   because near-white on true black halates; body text sits near 12:1. */
+[data-theme="dusk"] {
+  color-scheme: dark;
+
+  --bg: #1b1814;
+  --bg-panel: #24211c;
+  --bg-sunken: #13110e;
+
+  --ink: #f2eadc; /* 14.8 13.4 15.8 */
+  --text: #dcd2c1; /* 11.8 10.7 12.6 */
+  --text-muted: #b9ae9c; /*  8.1  7.3  8.6 */
+  --text-faint: #a39886; /*  6.2  5.7  6.6 */
+  --text-ghost: #7d7362; /*  3.8  3.4  4.0 */
+
+  --accent: #ee8d66; /* 7.3 6.6 7.8 */
+  --accent-dim: rgba(238, 141, 102, 0.13);
+  --on-accent: #1b1814;
+
+  --ember: #dba85c;
+  --ember-dim: rgba(219, 168, 92, 0.13);
+  --danger: #f2838f;
+
+  --rule: rgba(242, 226, 200, 0.13);
+  --rule-strong: rgba(242, 226, 200, 0.28);
+  --hover: rgba(242, 226, 200, 0.05);
+  --selection: rgba(238, 141, 102, 0.26);
+
+  --inverse: #f2eadc;
+  --inverse-ink: #1b1814;
+
+  --shadow-float: rgba(0, 0, 0, 0.55);
+}
+
+/* Night: Lamplight with the ground dropped to black, for OLED and dark rooms. */
 [data-theme="oled"] {
   color-scheme: dark;
 
   --bg: #000000;
-  --bg-panel: #0e1116;
-  --bg-sunken: #05070a;
+  --bg-panel: #14120f;
+  --bg-sunken: #080706;
 
-  --ink: #dde1e8;
-  --text: #c3c9d3;
-  --text-muted: #a6aeba;
-  --text-faint: #969eac;
-  --text-ghost: #787f8d;
+  --ink: #f2eadc;
+  --text: #dcd2c1;
+  --text-muted: #b9ae9c;
+  --text-faint: #a39886;
+  --text-ghost: #7d7362;
 
-  --accent: #9fb0cf;
-  --accent-dim: rgba(159, 176, 207, 0.16);
+  --accent: #ee8d66;
+  --accent-dim: rgba(238, 141, 102, 0.14);
+  --on-accent: #1b1814;
 
-  --ember: #dcae74;
-  --ember-dim: rgba(220, 174, 116, 0.16);
-  --danger: #d98a83;
+  --ember: #dba85c;
+  --ember-dim: rgba(219, 168, 92, 0.14);
+  --danger: #f2838f;
 
-  --rule: rgba(200, 210, 226, 0.16);
-  --rule-strong: rgba(200, 210, 226, 0.26);
-  --hover: rgba(200, 210, 226, 0.05);
-  --selection: rgba(140, 160, 195, 0.32);
+  --rule: rgba(242, 226, 200, 0.16);
+  --rule-strong: rgba(242, 226, 200, 0.3);
+  --hover: rgba(242, 226, 200, 0.06);
+  --selection: rgba(238, 141, 102, 0.28);
 
-  --inverse: #eef1f7;
-  --inverse-ink: #22262e;
+  --inverse: #f2eadc;
+  --inverse-ink: #000000;
 
-  --shadow-float: rgba(0, 0, 0, 0.7);
+  --shadow-float: rgba(0, 0, 0, 0.8);
 }
 
 :root {
-  /* Both faces are self-hosted by next/font at build time, so there is no
-     runtime request and no swap. Source Serif 4 is a low-contrast text serif,
-     and low contrast is what survives a dark ground: a high-contrast face's
-     hairlines thin out and glitter. Prose is serif, interface is sans. */
   --font-serif:
-    var(--font-serif-face), Charter, "Iowan Old Style", "Palatino Linotype",
-    Georgia, "Times New Roman", ui-serif, serif;
+    var(--font-serif-face), Charter, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-display: var(--font-display-face), var(--font-serif-face), Georgia, serif;
   --font-sans:
-    var(--font-sans-face), ui-sans-serif, system-ui, -apple-system,
-    BlinkMacSystemFont, "Segoe UI", sans-serif;
+    var(--font-sans-face), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, Menlo, monospace;
 
-  /* Height of the sticky header; in-page anchors offset themselves by it. */
-  --header-h: 3.25rem;
-  /* 600px of text plus the 32px gutter either side — the shape 小説家になろう
-     sets a novel in, and deliberately a fixed length rather than `ch`, because
-     it is matching another site's box and not this font's own metrics. */
-  --measure: 41.5rem;
-  --measure-feed: 44rem;
-  --measure-wide: 64rem; /* nav container, profile, settings */
-  /* The reader's own text size, multiplied into the prose and nowhere else. */
+  --header-h: 3.75rem;
+  --gutter: clamp(1rem, 4vw, 3rem);
+  /* The reading column. A length rather than `ch` so it does not change with
+     the reader's chosen face; their own line width is applied on top of it. */
+  --measure: 40rem;
+  --measure-feed: 46rem;
+  --measure-wide: 72rem;
   --text-zoom: 1;
 
-  /* Translucent forms of the two surfaces, for anything that sits over content
-     it should still be read through. */
-  --glass: color-mix(in srgb, var(--bg-panel) 90%, transparent);
-  --chrome: color-mix(in srgb, var(--bg) 90%, transparent);
+  --glass: color-mix(in srgb, var(--bg-panel) 94%, transparent);
+  --chrome: color-mix(in srgb, var(--bg) 92%, transparent);
 }
 
 * {
@@ -166,13 +141,9 @@
 }
 
 html {
-  /* html paints the canvas, not body, so it carries the theme cross-fade too:
-     without it the ground snaps while the body area fades over it. */
   background: var(--bg);
   transition: background-color 400ms ease;
-  /* Keep in-page anchors clear of the sticky header. */
   scroll-padding-top: calc(var(--header-h) + 1rem);
-  /* Stop mobile Safari inflating body text when a phone is turned landscape. */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -188,17 +159,34 @@ body {
   min-width: 320px;
   background-color: var(--bg);
   color: var(--text);
-  font: 400 0.875rem/1.5 var(--font-sans);
+  font: 400 0.9375rem/1.55 var(--font-sans);
+  font-feature-settings: "kern", "liga";
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  /* Switching themes shouldn't snap; the surface fades between night and day. */
   transition:
     background-color 400ms ease,
     color 400ms ease;
 }
 
-/* A link is emphasis at rest and interaction on hover: accent is reserved for
-   the moment of pointing at something, so it never appears in a resting page. */
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+}
+
+/* A link is ink at rest and rubric under the pointer. */
 a {
   color: var(--ink);
   text-decoration: none;
@@ -214,9 +202,9 @@ summary,
 .chip,
 .field {
   transition:
-    color 200ms ease,
-    background-color 200ms ease,
-    border-color 200ms ease;
+    color 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease;
 }
 
 button,
@@ -240,15 +228,12 @@ button:disabled {
   background: var(--selection);
 }
 
-/* One visible focus treatment for every interactive element on the site, in
-   place of the browser default that all but disappears against either ground. */
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: 1px;
 }
 
-/* Display strings read better without a one-word last line. */
 h1,
 h2,
 h3 {
@@ -256,8 +241,6 @@ h3 {
   overflow-wrap: anywhere;
 }
 
-/* Long dialogue and repeated-word passages are legitimate fiction. Let them
-   wrap rather than widening the reading surface past the device. */
 .prose,
 .prose p,
 .prose blockquote {
@@ -265,11 +248,9 @@ h3 {
   overflow-wrap: anywhere;
 }
 
-/* The one place the reader's text-size preference applies: the prose scales,
-   the page around it does not. Hanging punctuation pulls opening quotes into
-   the margin, which nobody notices and which makes every page look set. */
+/* The reader's text size reaches the prose and nothing else. */
 .prose {
-  font-size: calc(1rem * var(--text-zoom));
+  font-size: calc(1.0625rem * var(--text-zoom));
   hanging-punctuation: first last;
 }
 
@@ -283,18 +264,13 @@ h3 {
     scroll-behavior: auto !important;
   }
 
-  /* The progress rule is driven by a scroll timeline, where a duration is read
-     as a share of the timeline's range rather than as elapsed time. Forcing it
-     to 0.01ms therefore does not stop the animation, it finishes it — the rule
-     would sit full-width from the first pixel of scroll and say nothing true.
-     A motion indicator with no motion has no job, so it is removed instead. */
+  /* A scroll-driven animation forced to 0.01ms finishes rather than stops, so
+     the progress rule would sit full-width and say nothing true. */
   .reading-progress {
     display: none;
   }
 }
 
-/* The first thing in the tab order on every route, and the only element on the
-   site that inverts the page. It is off-screen until it takes focus. */
 .skip-link {
   position: fixed;
   top: 0.5rem;
@@ -305,7 +281,6 @@ h3 {
   color: var(--inverse-ink);
   font-size: 0.8125rem;
   font-weight: 500;
-  letter-spacing: 0.01em;
   line-height: 1;
 }
 
@@ -314,98 +289,102 @@ h3 {
   color: var(--inverse-ink);
 }
 
-/* The shortcut sheet, opened with ?. It is a panel rather than a page because
-   it is read once and dismissed, and it is pinned to the centre rather than to
-   a corner because it is the only thing on screen while it is open. */
 .shortcut-sheet {
   position: fixed;
   top: 50%;
   left: 50%;
   z-index: 55;
-  /* Wide enough for the editor's section beside the site's, which is the most
-     the sheet ever holds; it scrolls rather than growing past that. */
-  width: min(29rem, calc(100vw - 2rem));
+  width: min(30rem, calc(100vw - 2rem));
   max-height: min(84vh, 42rem);
-  padding: 1.125rem 1.25rem 1.25rem;
+  padding: 1.25rem 1.375rem 1.375rem;
   overflow-y: auto;
   transform: translate(-50%, -50%);
   gap: 0.875rem;
+  box-shadow: 0 1.5rem 3rem -1rem var(--shadow-float);
 }
 
 .shortcut-sheet .key {
   white-space: nowrap;
 }
 
-/* Editorial primitives. These replace the bordered, rounded, tinted cards the
-   site built every list out of: a row is now defined by a hairline and the
-   space around it, and hovering warms the row rather than inflating a box.
-   Radius is 2px at most anywhere, and 0 wherever it can be. */
+/* ───────────────────────────── Primitives ───────────────────────────── */
 
-/* Hairline list row. Deliberately sets no `display` — callers supply flex or
-   grid from their own class, and a `display` here would fight them. */
+/* A list row is a hairline and the space under it. It sets no `display`, so
+   callers bring their own flex or grid. */
 .row {
   position: relative;
   border-top: 1px solid var(--rule);
-  transition: background-color 200ms ease;
+  transition: background-color 160ms ease;
 }
 
-/* Close the run with a bottom rule. Scoped to the last list item rather than
-   the last child: a .row is usually the only child of its <li>, so
-   `.row:last-child` would match every row and double every hairline. */
 li:last-child > .row {
   border-bottom: 1px solid var(--rule);
 }
 
-.row:hover {
-  background-color: var(--hover);
-}
-
-/* A marker slides in at the left edge on hover instead of a border lighting up
-   around the whole box. The affordance is the movement. */
+/* Pointing at a row draws a short rubric tick in the margin, the way a reader
+   marks a passage with a pencil, instead of lighting up a box. */
 .row::before {
   content: "";
   position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  background: var(--rule-strong);
+  top: 1.5rem;
+  left: -1rem;
+  width: 0.5rem;
+  height: 2px;
+  background: var(--accent);
   opacity: 0;
-  transition: opacity 200ms ease;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
 }
 
 .row:hover::before,
 .row:focus-within::before {
-  opacity: 0.85;
+  opacity: 1;
+  transform: scaleX(1);
 }
 
-/* The raised surface a title or banner sits on: one hairline, one slight lift
-   off the page, and no shadow. */
 .plate {
   position: relative;
   background: var(--bg-panel);
   border: 1px solid var(--rule);
-  overflow: hidden;
 }
 
-/* A rule that fades out to the right, for the full-width one under a heading. */
+.rule-accent + .studio-totals {
+  margin-top: -1.5rem;
+}
+
 .rule-accent {
   height: 1px;
+  margin: 2.5rem 0 1.5rem;
   border: 0;
-  background: linear-gradient(to right, var(--rule-strong), var(--rule) 30%, transparent);
+  background: var(--rule);
 }
 
-/* The same rule mirrored, for the short centred one under a title: a fade
-   anchored at one end reads as lopsided under centred type. */
+/* Under a centred title: a small rubric lozenge between two short rules. */
 .rule-center {
-  height: 1px;
+  position: relative;
+  width: 6rem;
+  height: 9px;
+  margin: 1.5rem auto;
   border: 0;
-  background: linear-gradient(to right, transparent, var(--rule-strong), transparent);
+  background:
+    linear-gradient(var(--rule-strong), var(--rule-strong)) left center / 2.375rem 1px no-repeat,
+    linear-gradient(var(--rule-strong), var(--rule-strong)) right center / 2.375rem 1px no-repeat;
 }
 
-/* A thumb-sized hit area for a small inline link. Vertical padding on an inline
-   box is hit-tested but does not grow the line, so dense metadata rows keep
-   their spacing while becoming tappable on a phone. */
+.rule-center::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
 .tap {
   padding-block: 0.6rem;
 }
@@ -429,15 +408,12 @@ li:last-child > .row {
   color: var(--text-muted);
 }
 
-/* Bylines, counts and timestamps. Tabular figures so numbers stop jittering
-   as they update. */
 .meta {
   color: var(--text-faint);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
 }
 
-/* Metadata is quiet whether or not it happens to contain a link. */
 .meta a,
 .dim a,
 .eyebrow a {
@@ -447,40 +423,39 @@ li:last-child > .row {
 .meta a:hover,
 .dim a:hover,
 .eyebrow a:hover {
-  color: var(--ink);
+  color: var(--accent);
 }
 
-/* The label voice: a small caps run, tracked, and meant to be looked past. */
+/* The index voice: small, mono, tracked capitals. */
 .eyebrow {
   color: var(--text-faint);
+  font-family: var(--font-mono);
   font-size: 0.6875rem;
   font-weight: 400;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   line-height: 1.4;
   text-transform: uppercase;
 }
 
-/* The name of a field or a settings row — read, not skimmed past, so it is set
-   in text rather than in capitals. */
 .label {
   color: var(--ink);
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.4;
 }
 
 .ghost {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
+  gap: 0.375rem;
+  min-height: 34px;
   padding: 6px 10px;
   border: 0;
   border-radius: 0;
   background: transparent;
   color: var(--text-muted);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 500;
-  letter-spacing: 0.01em;
   line-height: 1;
 }
 
@@ -491,7 +466,7 @@ li:last-child > .row {
 
 .ghost.on {
   background: var(--accent-dim);
-  color: var(--ink);
+  color: var(--accent);
 }
 
 .ghost.danger:hover {
@@ -502,111 +477,108 @@ li:last-child > .row {
   opacity: 0.45;
 }
 
-/* A button's leading is 1 because a button is a label. Two places put a whole
-   chapter title inside one, and a wrapped sentence at leading 1 is two lines
-   touching, so those take the interface's own leading back. */
 .story-nav .ghost,
 .chapters-menu .ghost {
   line-height: 1.4;
 }
 
-/* The one filled control on the site, and it is filled with the inverse of the
-   page rather than with a hue. */
+/* The filled control: rubric, because a primary action is the interaction the
+   page is offering. There is at most one on any screen. */
 .primary,
 .primary-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 36px;
-  padding: 8px 14px;
-  border: 1px solid var(--inverse);
+  gap: 0.5rem;
+  min-height: 38px;
+  padding: 9px 16px;
+  border: 1px solid var(--accent);
   border-radius: 0;
-  background: var(--inverse);
-  color: var(--inverse-ink);
-  font-size: 0.8125rem;
-  font-weight: 500;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.875rem;
+  font-weight: 600;
   letter-spacing: 0.01em;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .primary:hover,
 .primary-link:hover {
-  background: color-mix(in srgb, var(--inverse) 88%, var(--bg));
-  border-color: color-mix(in srgb, var(--inverse) 88%, var(--bg));
-  color: var(--inverse-ink);
+  background: color-mix(in srgb, var(--accent) 86%, var(--ink));
+  border-color: color-mix(in srgb, var(--accent) 86%, var(--ink));
+  color: var(--on-accent);
 }
 
 .primary:disabled {
   opacity: 0.5;
 }
 
-/* Was a pill; now a hairline tag. It still carries genres, tags and the small
-   toggles in the publish and reader panels, so the name stays.
-
-   The edge is drawn in --text-ghost rather than in --rule because a chip is a
-   control as often as it is a label, and --rule measures 1.30 against its own
-   ground: a boundary nobody can see is not a boundary. --text-ghost is the
-   ramp's 3:1 step, so the box clears WCAG 1.4.11 in all three themes without
-   introducing hue or a second border weight. */
+/* A tag or a toggle: a ruled box in the 3:1 tone, so it reads as a control. */
 .chip {
   display: inline-flex;
   align-items: center;
-  min-height: 30px;
-  padding: 4px 9px;
+  gap: 0.375rem;
+  min-height: 32px;
+  padding: 4px 11px;
   border: 1px solid var(--text-ghost);
   border-radius: 0;
   background: transparent;
   color: var(--text-muted);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.01em;
 }
 
 .chip:hover:not(:disabled) {
-  border-color: var(--text-faint);
+  border-color: var(--ink);
   color: var(--ink);
 }
 
 .chip.on {
-  border-color: var(--text-faint);
+  border-color: var(--accent);
   background: var(--accent-dim);
-  color: var(--ink);
+  color: var(--accent);
 }
 
-/* A reaction is unavailable to a signed-out reader, and until now looked
-   exactly like one that was not. */
 .chip:disabled {
   opacity: 0.45;
 }
 
-/* The same reasoning as .chip: the inset fill separates from the page by 1.10
-   at best and 1.04 in oled, so the border is the only thing that says "input",
-   and it has to be visible to say it. */
 .field {
   width: 100%;
-  padding: 9px 10px;
+  padding: 10px 12px;
   border: 1px solid var(--text-ghost);
   border-radius: 0;
-  background: var(--bg-sunken);
+  background: var(--bg-panel);
   color: var(--text);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   line-height: 1.5;
 }
 
-/* Placeholders are the one use §1.1 grants --text-ghost, but ghost is the 3:1
-   step and a placeholder is text: on the inset a field actually uses it lands
-   at 3.36 in paper. It takes the next tone up, which clears 4.5 everywhere. */
 .field::placeholder,
 .writing-area::placeholder {
   color: var(--text-faint);
 }
 
 .field:focus {
-  border-color: var(--text-faint);
+  border-color: var(--ink);
 }
 
 textarea.field {
   resize: vertical;
+}
+
+select.field {
+  appearance: none;
+  padding-right: 2rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
+    linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 1rem) 52%,
+    calc(100% - 0.7rem) 52%;
+  background-size: 0.3rem 0.3rem;
+  background-repeat: no-repeat;
 }
 
 input[type="range"] {
@@ -615,11 +587,6 @@ input[type="range"] {
   accent-color: var(--accent);
 }
 
-/* §1.5's 44px floor. A pointer is precise and a thumb is not, so the controls
-   stay dense wherever there is a mouse and open up wherever there is not —
-   rather than every button on the site growing to phone size on a desktop.
-   The width test is here as well as the pointer test because a narrow window
-   is the other place a control has to be aimed at without much room. */
 @media (pointer: coarse), (max-width: 640px) {
   .ghost,
   .chip,
@@ -636,12 +603,10 @@ input[type="range"] {
   }
 }
 
-/* A strip that scrolls sideways clips in both axes, and a ring drawn 3px
-   outside a control exactly as tall as the strip loses its top and bottom.
-   Inside these three, the ring is drawn on the control's own edge instead. */
 .filter-scroll :focus-visible,
 .profile-tabs :focus-visible,
-.editor-toolbar :focus-visible {
+.editor-toolbar :focus-visible,
+.feed-tabs :focus-visible {
   outline-offset: -2px;
 }
 
@@ -650,19 +615,20 @@ input[type="range"] {
 }
 
 .glass {
-  border: 1px solid var(--rule);
+  border: 1px solid var(--rule-strong);
   background: var(--glass);
+  box-shadow: 0 1.25rem 2.5rem -1.25rem var(--shadow-float);
 }
 
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   .chrome {
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(8px) saturate(1.2);
+    -webkit-backdrop-filter: blur(8px) saturate(1.2);
   }
 
   .glass {
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
   }
 }
 
@@ -679,10 +645,14 @@ input[type="range"] {
   background: var(--rule);
 }
 
+/* No pictures are uploaded, so an avatar is a ruled square — a bookplate. */
 .avatar {
   flex: none;
+  border: 1px solid var(--rule-strong);
   border-radius: 0;
-  background: var(--bg-sunken);
+  background:
+    linear-gradient(135deg, transparent 47%, var(--rule) 47% 53%, transparent 53%),
+    var(--bg-sunken);
 }
 
 .avatar-small {
@@ -690,10 +660,94 @@ input[type="range"] {
   height: 22px;
 }
 
+.key {
+  padding: 0.0625rem 0.375rem;
+  border: 1px solid var(--rule-strong);
+  border-bottom-width: 2px;
+  background: var(--bg-panel);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+}
+
+.menu-key {
+  color: var(--text-ghost);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+}
+
+.menu-rule {
+  height: 1px;
+  margin: 0.25rem 0;
+  background: var(--rule);
+}
+
+.clamp2 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.draft-mark {
+  color: var(--ember);
+}
+
+.empty-state {
+  padding-block: 2.5rem;
+  color: var(--text-faint);
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-style: italic;
+}
+
+.form-error,
+.form-success {
+  font-size: 0.875rem;
+}
+
+.form-error {
+  color: var(--danger);
+}
+
+.form-success {
+  color: var(--ink);
+}
+
+/* A section's name: index voice on the left, a hairline taking the rest. */
+.section-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.section-heading::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+
+.section-heading .rule-accent {
+  display: none;
+}
+
+/* ─────────────────────────────── Wordmark ─────────────────────────────── */
+
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 0.625rem;
+  flex: none;
   color: var(--ink);
 }
 
@@ -701,64 +755,25 @@ input[type="range"] {
   color: var(--ink);
 }
 
-/* Three ruled lines inside a hairline box: a page, at the size of a wordmark.
-   It used to be drawn in the accent, which put interaction colour on a piece of
-   chrome that is never interactive. */
 .brand-mark {
-  position: relative;
-  flex: none;
-  width: 18px;
-  height: 18px;
-  border: 1px solid var(--rule-strong);
-}
-
-/* The three rules drift almost imperceptibly, on cycles long enough that no two
-   ever line up and nothing catches the eye: a page being written rather than a
-   thing being animated. It is the only movement on the site that is not a
-   response to something, and it is off entirely under reduced motion. */
-.brand-mark::before,
-.brand-mark::after,
-.brand-mark span {
-  content: "";
-  position: absolute;
-  left: 4px;
-  width: 9px;
-  height: 1px;
-  background: var(--text-faint);
-  animation: mark-drift 34s ease-in-out infinite;
-}
-
-.brand-mark::before {
-  top: 4px;
-}
-
-.brand-mark span {
-  top: 8px;
-  width: 7px;
-  animation-duration: 42s;
-}
-
-.brand-mark::after {
-  top: 12px;
-  width: 4px;
-  animation-duration: 27s;
-}
-
-@keyframes mark-drift {
-  0%,
-  100% {
-    opacity: 0.55;
-  }
-  50% {
-    opacity: 1;
-  }
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-style: italic;
+  line-height: 1;
+  padding-top: 0.125rem;
 }
 
 .brand-name {
-  font-family: var(--font-serif);
-  font-size: 0.9375rem;
+  font-family: var(--font-display);
+  font-size: 1.625rem;
   font-weight: 400;
-  letter-spacing: 0.02em;
+  letter-spacing: -0.005em;
   line-height: 1;
 }
 
@@ -767,164 +782,786 @@ input[type="range"] {
   font-size: 1rem;
 }
 
-.brand-back:hover {
+.brand:hover .brand-back {
+  color: var(--accent);
+}
+
+/* ─────────────────────────────── Masthead ─────────────────────────────── */
+
+/* One bar for every reading-side page, closed by a double rule — the line a
+   printed journal draws under its nameplate. */
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 3px double var(--rule-strong);
+  background: var(--chrome);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .masthead {
+    backdrop-filter: blur(10px) saturate(1.2);
+    -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  }
+}
+
+.masthead-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 2.25rem;
+  width: 100%;
+  max-width: calc(var(--measure-wide) + 2 * var(--gutter));
+  min-height: var(--header-h);
+  margin: 0 auto;
+  padding: 0.5rem var(--gutter);
+}
+
+.masthead-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.masthead-nav a,
+.masthead-link,
+.masthead-tools > .ghost,
+.masthead-tools > div > .ghost {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.masthead-tools > .ghost,
+.masthead-tools > div > .ghost,
+.masthead-link {
+  padding-inline: 0.625rem;
+}
+
+.masthead-nav a:hover,
+.masthead-link:hover,
+.masthead-tools > .ghost:hover,
+.masthead-tools > div > .ghost:hover {
+  background: transparent;
   color: var(--ink);
 }
 
-/* Feed */
-
-/* Three columns, centred: the nav rail, the stream at its own measure, and a
-   context rail that is the first thing to go when the window narrows. The
-   middle column's `minmax(0, …)` is what stops one unbroken title from pushing
-   the whole grid wider than the viewport. */
-.feed-shell {
-  display: grid;
-  grid-template-columns: 14rem minmax(0, var(--measure-feed)) 17rem;
-  justify-content: center;
-  min-height: 100vh;
+/* Where you are: ink, with a short rubric bar under the word. */
+.masthead-nav a[aria-current="page"],
+.masthead-tools > .ghost.on,
+.masthead-tools > div > .ghost.on {
+  background: transparent;
+  color: var(--ink);
 }
 
-.feed-nav {
-  position: sticky;
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  padding: 1.75rem 1.25rem 1.25rem;
-  border-right: 1px solid var(--rule);
+.masthead-nav a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0.25rem;
+  left: 0;
+  height: 2px;
+  background: var(--accent);
 }
 
-.main-nav {
-  display: flex;
-  flex-direction: column;
-  margin-top: 2.25rem;
+.notification-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  margin-left: 0.375rem;
+  padding-inline: 0.25rem;
+  border: 1px solid var(--rule-strong);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
-/* The rail's one voice: small tracked capitals that sit quietly until they are
-   pointed at. Destinations, forms and account actions are the same kind of
-   thing, so they are set the same way and separated only by space. */
-.main-nav a,
-.genre-list a,
-.account-nav > a,
-.account-nav button {
+.masthead-tools {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
-  width: 100%;
-  min-height: 2.25rem;
-  padding: 0.4rem 0.625rem;
-  border: 0;
-  background: transparent;
-  color: var(--text-faint);
-  font-size: 0.6875rem;
-  letter-spacing: 0.18em;
-  line-height: 1;
-  text-align: left;
-  text-transform: uppercase;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-left: auto;
 }
 
-.main-nav a:hover,
-.genre-list a:hover,
-.account-nav > a:hover,
-.account-nav button:hover {
+.masthead-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--text-muted);
+}
+
+.masthead-icon:hover,
+.masthead-icon[aria-current="page"] {
+  color: var(--accent);
+}
+
+.masthead-write {
+  margin-inline: 0.375rem;
+}
+
+.masthead-menu {
+  position: relative;
+}
+
+.masthead-menu > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.5rem;
+  padding-inline: 0.5rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  list-style: none;
+}
+
+.masthead-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.masthead-menu > summary::after {
+  content: "";
+  width: 0.375rem;
+  height: 0.375rem;
+  margin-top: -0.2rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.masthead-menu > summary:hover,
+.masthead-menu[open] > summary {
+  color: var(--ink);
+}
+
+.masthead-menu-short {
+  display: none;
+}
+
+.masthead-panel {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  min-width: 15rem;
+  padding: 0.375rem;
+  border: 1px solid var(--rule-strong);
+  background: var(--bg-panel);
+  box-shadow: 0 1.25rem 2.5rem -1.25rem var(--shadow-float);
+}
+
+.masthead-panel a,
+.masthead-panel button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+}
+
+.masthead-panel a:hover,
+.masthead-panel button:hover {
   background: var(--hover);
   color: var(--ink);
 }
 
-/* Where you are is an accent wash rather than a coloured word: the type keeps
-   its weight and colour, so the rail does not change shape as you move around. */
-.main-nav a.active,
-.genre-list a.active {
-  background: var(--accent-dim);
-  color: var(--ink);
-}
-
-/* The glyphs are decorative and hidden from assistive tech, so they take the
-   row's own colour instead of carrying interaction colour on a static mark. */
-.nav-icon {
-  display: inline-flex;
-  justify-content: center;
-  width: 1rem;
-  color: inherit;
-  font-size: 0.875rem;
-}
-
-.nav-section {
-  margin-top: 2rem;
-}
-
-.nav-section > .eyebrow {
-  display: block;
-  padding-inline: 0.625rem;
-}
-
-.genre-list {
-  margin-top: 0.5rem;
-}
-
-.account-nav {
-  margin-top: auto;
-  padding-top: 0.875rem;
+.masthead-panel form {
+  margin: 0.25rem 0 0;
+  padding-top: 0.25rem;
   border-top: 1px solid var(--rule);
 }
 
-.account-nav form {
-  margin: 0;
-}
-
-/* A handle is a name, not a label, so it drops out of the capitals. It is also
-   the one place a reader checks which account they are signed in as, which
-   makes it load-bearing identity text and so out of --text-ghost's reach. */
-.account-nav button span {
-  margin-left: 0.25rem;
+.masthead-panel button span {
+  margin-left: 0.375rem;
   color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.masthead-panel-primary {
+  display: none;
+}
+
+/* Below 760px the destinations fold into the menu, which then spans the bar. */
+@media (max-width: 760px) {
+  .masthead-nav {
+    display: none;
+  }
+
+  .masthead-bar {
+    gap: 0.25rem 0.75rem;
+  }
+
+  .masthead-menu {
+    position: static;
+  }
+
+  .masthead-menu-label {
+    display: none;
+  }
+
+  .masthead-menu-short {
+    display: inline;
+  }
+
+  .masthead-panel {
+    top: 100%;
+    right: 0;
+    left: 0;
+    min-width: 0;
+    padding: 0.5rem var(--gutter) 0.75rem;
+    border-width: 0 0 1px;
+  }
+
+  .masthead-panel-primary {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 0.25rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .masthead-panel a,
+  .masthead-panel button {
+    min-height: 2.75rem;
+    padding-inline: 0;
+  }
+
+  .masthead-panel a[aria-current="page"] {
+    color: var(--accent);
+  }
+
+  .masthead-write {
+    margin-inline: 0.125rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .brand-name {
+    font-size: 1.375rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .masthead-icon {
+    display: none;
+  }
+
+  .masthead-write {
+    min-height: 2.5rem;
+    padding-inline: 12px;
+  }
+
+  .masthead-tools > .ghost,
+  .masthead-tools > div > .ghost,
+  .masthead-link {
+    padding-inline: 0.375rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .masthead-bar .brand-name {
+    display: none;
+  }
+}
+
+/* A single line under the masthead that leads back to the piece a settings or
+   thread page belongs to. */
+.crumb-bar {
+  width: min(100% - 2 * var(--gutter), var(--measure-wide));
+  margin: 0 auto;
+  padding-top: 1.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
   letter-spacing: 0.04em;
-  text-transform: none;
 }
 
-.feed-main {
-  min-width: 0;
-  border-right: 1px solid var(--rule);
+.crumb-bar a {
+  color: var(--text-faint);
 }
 
-/* The gutter the whole column is set on, stated once for everything that
-   touches the column's edge so the intro, the filters and the rows line up.
-   It drops to 1rem on a phone at the foot of this section. */
-.feed-intro,
-.feed-search,
-.filter-bar,
-.active-filter,
-.post-stream .post-row,
-.empty-state {
-  padding-inline: 1.5rem;
+.crumb-bar a:hover {
+  color: var(--accent);
 }
 
-.feed-intro {
+/* ────────────────────────────── Front page ────────────────────────────── */
+
+.front-page {
+  min-height: 100vh;
+}
+
+.front {
+  width: 100%;
+  max-width: calc(var(--measure-wide) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 var(--gutter) 6rem;
+}
+
+.front-head {
+  padding-top: clamp(1.75rem, 4vw, 3rem);
+}
+
+.front-dateline {
   display: flex;
-  align-items: flex-end;
   justify-content: space-between;
-  gap: 1.25rem;
-  padding-block: 3rem 1.75rem;
+  flex-wrap: wrap;
+  gap: 0.25rem 2rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--rule-strong);
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
-.feed-intro h1 {
-  margin: 0.5rem 0 0.4rem;
+.front-title {
+  margin: clamp(1.5rem, 4vw, 2.75rem) 0 clamp(1.25rem, 3vw, 2rem);
   color: var(--ink);
-  font-family: var(--font-serif);
-  font-size: 1.75rem;
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 9vw, 7.5rem);
   font-weight: 400;
-  line-height: 1.3;
+  letter-spacing: -0.025em;
+  line-height: 0.92;
 }
 
-.feed-intro p {
-  max-width: 56ch;
-  margin: 0;
+.feed-tabs {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--ink);
+}
+
+.feed-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3.25rem;
+  padding-right: 2rem;
+  color: var(--text-faint);
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  line-height: 1;
+}
+
+.feed-tab:hover {
+  color: var(--ink);
+}
+
+.feed-tab.active {
+  color: var(--ink);
+  font-style: italic;
+}
+
+/* The current tab carries the rubric lozenge, the same mark that sits under a
+   story's title. */
+.feed-tab.active::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+  transform: rotate(45deg);
+}
+
+.feed-tab-aside {
+  margin-left: auto;
+  padding-right: 0;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.feed-tab-aside.active {
+  font-style: normal;
+}
+
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 3rem;
+  border-block: 1px solid var(--rule);
+}
+
+.filter-scroll {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.filter-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.filter-label {
+  flex: none;
+  padding-right: 1rem;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.filter-tab,
+.length-filter {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
   color: var(--text-muted);
+  font-size: 0.875rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.filter-tab:hover,
+.length-filter:hover {
+  color: var(--ink);
+}
+
+.filter-tab.active,
+.length-filter.active {
+  color: var(--accent);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.length-filter {
+  margin-left: auto;
+  padding-right: 0;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.length-filter.active {
+  box-shadow: none;
+}
+
+.active-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-block: 0.5rem;
+  border-bottom: 1px solid var(--rule);
+  color: var(--text-faint);
   font-size: 0.875rem;
 }
 
-.feed-search {
-  padding-bottom: 1.125rem;
+.active-filter strong {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.active-filter a {
+  margin-left: auto;
+  padding-block: 0.6rem;
+  color: inherit;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.front-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18.5rem;
+  gap: clamp(2.5rem, 5vw, 5rem);
+}
+
+.post-stream {
+  min-width: 0;
+  padding-bottom: 2rem;
+}
+
+/* ─────────────── The entry: one piece in a stream ─────────────── */
+
+.post-row {
+  padding-block: 1.875rem 1.75rem;
+}
+
+.post-row:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.post-stream > .post-row:first-child {
+  border-top: 0;
+}
+
+/* A numbered stream hangs its folio in a column of its own. */
+.post-row.has-folio {
+  padding-left: clamp(3rem, 6vw, 4.75rem);
+}
+
+.post-folio {
+  position: absolute;
+  top: 1.75rem;
+  left: 0;
+  color: var(--text-faint);
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-style: italic;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1;
+}
+
+.post-row:hover .post-folio {
+  color: var(--accent);
+}
+
+.post-author-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  margin-bottom: 0.625rem;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.post-author-line a {
+  color: inherit;
+}
+
+.post-author-line a:hover {
+  color: var(--accent);
+}
+
+.post-author-line .post-kicker {
+  margin-right: 0.375rem;
+  color: var(--accent);
+}
+
+.post-row h2 {
+  margin: 0 0 0.5rem;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.625rem, 3vw, 2.125rem);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.08;
+}
+
+.post-row h2 a:hover {
+  color: var(--accent);
+}
+
+.post-series {
+  margin-bottom: 0.5rem;
+  color: var(--ember);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.post-excerpt {
+  max-width: 36em;
+  margin: 0 0 0.875rem;
+  color: var(--text-muted);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.post-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+
+.post-tag {
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.post-tag:hover {
+  color: var(--accent);
+}
+
+.post-stats {
+  margin-left: auto;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.post-footer .ghost {
+  min-height: 0;
+  padding: 0.6rem 0;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.post-footer .ghost:hover,
+.post-footer .ghost.on {
+  background: transparent;
+  color: var(--accent);
+}
+
+/* Why a ranked piece is here: a marginal note, set as one, with a pilcrow. */
+.post-why {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding-top: 0.625rem;
+  border-top: 1px dotted var(--rule-strong);
+  color: var(--text-muted);
+  font-family: var(--font-serif);
+  font-size: 0.9375rem;
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.post-why > span:first-child::before {
+  content: "¶";
+  margin-right: 0.5rem;
+  color: var(--accent);
+  font-style: normal;
+}
+
+.row-menu {
+  position: relative;
+  margin-left: auto;
+  font-family: var(--font-sans);
+  font-style: normal;
+}
+
+.row-menu > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding-inline: 0.5rem;
+  color: var(--text-faint);
+  cursor: pointer;
+  letter-spacing: 0.1em;
+  list-style: none;
+}
+
+.row-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.row-menu > summary:hover,
+.row-menu[open] > summary {
+  color: var(--ink);
+}
+
+.row-menu-panel {
+  position: absolute;
+  right: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  min-width: 14rem;
+  padding: 0.375rem;
+  border: 1px solid var(--rule-strong);
+  background: var(--bg-panel);
+  box-shadow: 0 1rem 2rem -1rem var(--shadow-float);
+}
+
+.row-menu-panel button {
+  padding: 0.5rem 0.625rem;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  text-align: left;
+}
+
+.row-menu-panel button:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.feed-more {
+  display: flex;
+  justify-content: center;
+  padding-block: 2rem;
+}
+
+.feed-more .ghost {
+  padding-inline: 1.5rem;
+  border: 1px solid var(--text-ghost);
+  color: var(--ink);
+}
+
+/* ─────────────────────────────── Margin ─────────────────────────────── */
+
+.front-margin {
+  display: flex;
+  flex-direction: column;
+  gap: 2.75rem;
+  min-width: 0;
+  padding-top: 2rem;
+}
+
+.margin-section > .section-heading {
+  margin-bottom: 0.875rem;
+}
+
+.welcome-card {
+  padding: 1.5rem;
+  border-top: 3px solid var(--accent);
+  background: var(--bg-panel);
+}
+
+.welcome-card h2 {
+  margin: 0 0 0.625rem;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.875rem;
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.welcome-card p {
+  margin: 0 0 1.25rem;
+  color: var(--text-muted);
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.welcome-card .primary-link {
+  width: 100%;
 }
 
 .search-form {
@@ -942,623 +1579,130 @@ input[type="range"] {
   max-width: none;
 }
 
-/* The one field in the feed, so it is sized for a thumb. */
 .search-form.compact .field {
   min-height: 2.75rem;
 }
 
-.search-page,
-.account-page,
-.library-page {
-  min-height: 100vh;
-}
-
-/* Same shape and same reason as .app-topbar: the mark plus three tracked
-   destinations outrun 320px, and a clipped page cannot be scrolled back. */
-.search-header {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0 1rem;
-  min-height: var(--header-h);
-  padding: 0.5rem clamp(1rem, 4vw, 2.5rem);
-  border-bottom: 1px solid var(--rule);
-}
-
-.page-links {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0 1.25rem;
-  margin-left: auto;
-}
-
-.page-links a {
-  display: inline-flex;
-  align-items: center;
+.search-form.compact .primary {
   min-height: 2.75rem;
-  color: var(--text-faint);
-  font-size: 0.6875rem;
-  letter-spacing: 0.18em;
-  line-height: 1;
-  text-transform: uppercase;
-}
-
-.page-links a:hover {
-  color: var(--ink);
-}
-
-.search-content,
-.account-content,
-.library-content {
-  width: min(100% - 2rem, var(--measure-feed));
-  margin: 0 auto;
-  padding: clamp(2.5rem, 7vw, 5rem) 0 5rem;
-}
-
-.search-content h1,
-.account-content h1,
-.library-content h1 {
-  margin: 0.5rem 0;
-  color: var(--ink);
-  font-size: 1.75rem;
-  font-weight: 400;
-  line-height: 1.3;
-}
-
-.search-content > p,
-.account-content > p,
-.library-content > p {
-  margin: 0 0 1.5rem;
-  color: var(--text-muted);
-}
-
-.search-results {
-  margin-top: 2rem;
-}
-
-/* The account page was a two-up grid of rounded panels. It is a single column
-   of hairline-separated rows now: the same information, without the dashboard. */
-.account-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  margin-top: 2rem;
-}
-
-.account-section {
-  padding: 1.25rem 0;
-  border-top: 1px solid var(--rule);
-}
-
-.account-content > .account-section:last-child {
-  border-bottom: 1px solid var(--rule);
-}
-
-.account-section > .dim {
-  margin: 0.5rem 0 0.875rem;
-  line-height: 1.6;
-}
-
-.account-handle {
-  margin-top: 0.5rem;
-  color: var(--ink);
-  font-size: 1.25rem;
-  line-height: 1.3;
-}
-
-/* A count, so it takes the numeric readout's size and colour — the same row
-   .meta takes, because it is the same kind of thing on the same page. */
-.account-stat {
-  margin-top: 0.4rem;
-  color: var(--text-faint);
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.account-stat strong {
-  color: var(--ink);
-  font-weight: 500;
-}
-
-/* A password is short; a full-measure input invites the eye to run the whole
-   width of the page for eight characters. */
-.security-section .field {
-  max-width: 24rem;
-}
-
-/* A code to copy, not a badge. It used to be a dashed accent box, which put the
-   interaction colour on a value that is never interactive. */
-.recovery-code {
-  display: block;
-  width: fit-content;
-  padding: 0.5rem 0.625rem;
-  border: 1px solid var(--rule);
-  background: var(--bg-sunken);
-  color: var(--ink);
-  font-family: ui-monospace, Menlo, monospace;
-  font-size: 0.875rem;
-  letter-spacing: 0.06em;
-}
-
-.form-error,
-.form-success {
-  font-size: 0.8125rem;
-}
-
-.form-error {
-  color: var(--danger);
-}
-
-/* There is no success hue in the ramp on purpose: a confirmation is a line of
-   type at full strength, and reads as one. */
-.form-success {
-  color: var(--ink);
-}
-
-/* Filters are text, not pills. The strip scrolls sideways when it outruns the
-   column, with its scrollbar hidden — one of the few places on the site that
-   scrolls horizontally, and it does so deliberately. */
-.filter-bar {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  min-height: 2.75rem;
-  border-block: 1px solid var(--rule);
-}
-
-.filter-scroll {
-  display: flex;
-  align-items: center;
-  /* Pulled back by the tabs' own inline padding so the first label starts on
-     the column's gutter rather than a step inside it. */
-  margin-left: -0.75rem;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.filter-scroll::-webkit-scrollbar {
-  display: none;
-}
-
-.filter-tab,
-.length-filter {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-  min-height: 2.75rem;
-  padding-inline: 0.75rem;
-  color: var(--text-faint);
-  font-size: 0.6875rem;
-  letter-spacing: 0.14em;
-  line-height: 1;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.filter-tab:hover,
-.length-filter:hover {
-  color: var(--ink);
-}
-
-/* The chosen filter is a wash rather than an underline: one flat block that
-   reads at a glance without adding a second rule to a bar made of rules. */
-.filter-tab.active,
-.length-filter.active {
-  background: var(--accent-dim);
-  color: var(--ink);
-}
-
-.length-filter {
-  margin-left: auto;
-}
-
-.active-filter {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding-block: 0.5rem;
-  border-bottom: 1px solid var(--rule);
-  color: var(--text-faint);
-  font-size: 0.75rem;
-}
-
-.active-filter strong {
-  color: var(--ink);
-  font-weight: 500;
-}
-
-/* Vertical padding on the inline link is hit-tested without growing the row. */
-.active-filter a {
-  margin-left: auto;
-  padding-block: 0.6rem;
-  color: inherit;
-}
-
-.active-filter a:hover {
-  color: var(--ink);
-}
-
-.post-stream {
-  padding-bottom: 4rem;
-}
-
-/* The feed row. It was a card with its own border and a tinted hover; it is a
-   .row now — a hairline above, warmth on hover, and a 2px marker sliding in at
-   the column's left edge. Everything else in the row is type. */
-.post-row {
-  padding-block: 1.25rem;
-}
-
-/* Close the run wherever a stream ends. These rows are articles rather than
-   list items, so the primitive's `li:last-child` rule cannot reach them. */
-.post-row:last-child {
-  border-bottom: 1px solid var(--rule);
-}
-
-/* The filter bar already draws the line above the first row. */
-.post-stream > .post-row:first-child {
-  border-top: 0;
-}
-
-.post-author-line {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin-bottom: 0.5rem;
-  color: var(--text-faint);
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.post-author-line a {
-  color: inherit;
-}
-
-.post-author-line a:hover {
-  color: var(--ink);
-}
-
-/* Work in progress, which is what --ember is for and its only consumer: a draft
-   or an unlisted piece is the one thing in a stream that is not finished, and
-   it says so in a word rather than in a badge. */
-.draft-mark {
-  color: var(--ember);
-}
-
-/* The title is the one thing in the row set as prose: serif, at the size a
-   heading inside a chapter takes, and left-aligned — centring is a page move
-   and makes a list of titles read as a stack of posters. */
-.post-row h2 {
-  margin: 0 0 0.35rem;
-  color: var(--ink);
-  font-size: 1.125rem;
-  font-weight: 400;
-  line-height: 1.4;
-}
-
-/* Which series, and which part of it: a label, so it takes the label voice. */
-.post-series {
-  margin-bottom: 0.5rem;
-  color: var(--text-faint);
-  font-size: 0.6875rem;
-  letter-spacing: 0.14em;
-  line-height: 1.4;
-  text-transform: uppercase;
-}
-
-.post-excerpt {
-  margin: 0 0 0.875rem;
-  color: var(--text-muted);
-  font-size: 0.875rem;
-  line-height: 1.7;
-}
-
-.post-footer {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0 1rem;
-}
-
-.post-stats {
-  margin-left: auto;
-  color: var(--text-faint);
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Brief text, in the interface voice: an empty feed is a state, not a page. */
-.empty-state {
-  padding-block: 3rem;
-  color: var(--text-faint);
-  font-size: 0.875rem;
-}
-
-.feed-context {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  padding: 1.75rem 1.25rem 3rem;
-  overflow-y: auto;
-}
-
-/* The one raised surface in the rail, and it borrows the shared .plate for it:
-   hairline, square, no shadow. */
-.welcome-card {
-  padding: 1.25rem;
-}
-
-.welcome-card h2 {
-  margin: 0.5rem 0;
-  color: var(--ink);
-  font-family: var(--font-serif);
-  font-size: 1.125rem;
-  font-weight: 400;
-  line-height: 1.4;
-}
-
-.welcome-card p {
-  margin: 0 0 1rem;
-  color: var(--text-muted);
-  font-size: 0.8125rem;
-  line-height: 1.6;
-}
-
-.welcome-card .primary-link {
-  width: 100%;
-}
-
-.context-section {
-  margin-top: 2rem;
-}
-
-.section-heading {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  color: var(--text-faint);
-  font-size: 0.6875rem;
-  letter-spacing: 0.14em;
-  line-height: 1.4;
-  text-transform: uppercase;
-}
-
-/* The fading rule takes whatever is left of the heading's line. */
-.section-heading .rule-accent {
-  flex: 1;
 }
 
 .trend-list {
-  margin-top: 0.25rem;
+  display: flex;
+  flex-direction: column;
 }
 
 .trend-list a {
   display: grid;
-  grid-template-columns: 1.75rem 1fr;
+  grid-template-columns: 2rem 1fr auto;
+  align-items: baseline;
   gap: 0 0.5rem;
   padding-block: 0.625rem;
+  border-top: 1px solid var(--rule);
 }
 
 .trend-list a:last-child {
   border-bottom: 1px solid var(--rule);
 }
 
-/* The rank is a numeric readout in a rail, not prose, so it takes the interface
-   face and the numeric row's size — the count beside it already does, and one
-   list should not be set in two faces. Tabular figures keep it a column. */
 .trend-list a > span {
-  grid-row: 1 / 3;
   color: var(--text-faint);
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-style: italic;
 }
 
 .trend-list strong {
   color: var(--ink);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   font-weight: 500;
+}
+
+.trend-list a:hover strong,
+.trend-list a:hover > span {
+  color: var(--accent);
 }
 
 .trend-list small,
 .activity-list small {
   color: var(--text-faint);
+  font-family: var(--font-mono);
   font-size: 0.6875rem;
   font-variant-numeric: tabular-nums;
 }
 
-.activity-list {
-  margin-top: 0.75rem;
-}
-
-/* A hairline down the left with a small marker per entry. The marker used to be
-   a round accent dot, which put interaction colour on a timeline. */
 .activity-list > div {
-  position: relative;
-  padding: 0 0 1rem 1rem;
-  border-left: 1px solid var(--rule);
+  padding-block: 0.75rem;
+  border-top: 1px solid var(--rule);
 }
 
 .activity-list > div:last-child {
-  border-left-color: transparent;
-}
-
-.activity-dot {
-  position: absolute;
-  top: 0.35rem;
-  left: -3px;
-  width: 5px;
-  height: 5px;
-  background: var(--rule-strong);
+  border-bottom: 1px solid var(--rule);
 }
 
 .activity-list p {
-  margin: 0 0 0.15rem;
-  color: var(--text-muted);
-  font-size: 0.75rem;
-  line-height: 1.5;
+  margin: 0 0 0.125rem;
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: 0.9375rem;
+  line-height: 1.45;
 }
 
-.mobile-header {
-  display: none;
-}
-
-/* Below 900px the rail moves into the header as a <details> menu. The panel is
-   anchored to the header rather than to the summary, so on a phone it spans the
-   screen instead of hanging off one edge — which is why nothing between the two
-   is positioned. */
-.nav-menu {
-  flex: none;
-}
-
-.nav-menu > summary {
-  display: flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding-inline: 0.5rem;
-  color: var(--text-faint);
-  cursor: pointer;
-  font-size: 0.625rem;
-  letter-spacing: 0.14em;
-  line-height: 1;
-  list-style: none;
-  text-transform: uppercase;
-}
-
-.nav-menu > summary::-webkit-details-marker {
-  display: none;
-}
-
-.nav-menu[open] > summary {
-  color: var(--ink);
-}
-
-.nav-menu-panel {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  z-index: 30;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  /* Edge to edge and hung off the header's own bottom line, so the strong
-     hairline is what detaches it. A shadow under a full-bleed panel draws a
-     card outline down both sides of the screen; §1.2's one shadow is spent on
-     the editor drawer, which is the panel that genuinely floats free. */
-  border-bottom: 1px solid var(--rule-strong);
-  background: var(--bg-panel);
-}
-
-/* The phone's copy of the rail, so it takes the rail's voice: the same tracked
-   capitals one step smaller, rather than a second, plainer navigation font. */
-.nav-menu-panel a,
-.nav-menu-panel button {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  width: 100%;
-  min-height: 2.75rem;
-  padding: 0.5rem 1rem;
-  border: 0;
-  border-top: 1px solid var(--rule);
-  background: transparent;
-  color: var(--text-faint);
-  font-size: 0.625rem;
-  font-weight: 400;
-  letter-spacing: 0.14em;
-  line-height: 1;
-  text-align: left;
-  text-transform: uppercase;
-}
-
-.nav-menu-panel a:hover,
-.nav-menu-panel button:hover {
-  background: var(--hover);
-  color: var(--ink);
-}
-
-.nav-menu-panel a.active {
-  background: var(--accent-dim);
-  color: var(--ink);
-}
-
-.nav-menu-panel form {
+.feed-continue .library-list {
   margin: 0;
 }
 
-/* The context rail is the first column to go: it is context, and a narrower
-   window is a reader who wants the stream. */
-@media (max-width: 1180px) {
-  .feed-shell {
-    grid-template-columns: 14rem minmax(0, var(--measure-feed));
-  }
-
-  .feed-context {
-    display: none;
-  }
+.feed-continue .library-row {
+  padding-inline: 0;
 }
 
-@media (max-width: 900px) {
-  .feed-shell {
-    display: block;
+.feed-continue .library-title {
+  font-size: 1.0625rem;
+}
+
+@media (max-width: 1040px) {
+  .front-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
 
-  .feed-nav {
-    display: none;
-  }
-
-  .mobile-header {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    min-height: var(--header-h);
-    padding-inline: 1rem;
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .mobile-header .primary-link {
-    margin-left: auto;
-    min-height: 2.75rem;
-  }
-
-  .feed-main {
-    border-right: 0;
-  }
-
-  /* Both bars stick, so the filters come to rest under the header. */
-  .filter-bar {
-    top: var(--header-h);
-  }
-
-  .feed-intro {
-    padding-block: 2rem 1.25rem;
+  .front-margin {
+    padding-top: 2.5rem;
+    border-top: 3px double var(--rule-strong);
   }
 }
 
 @media (max-width: 640px) {
-  .feed-intro,
-  .feed-search,
-  .filter-bar,
-  .active-filter,
-  .post-stream .post-row,
-  .empty-state {
-    padding-inline: 1rem;
+  .feed-tab {
+    min-height: 2.75rem;
+    padding-right: 1.25rem;
+    font-size: 1.375rem;
   }
 
-  .feed-intro {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
+  .feed-tab-aside {
+    width: 100%;
+    margin-left: 0;
+    min-height: 2.5rem;
+    border-top: 1px solid var(--rule);
+    font-size: 0.6875rem;
   }
 
-  .feed-intro h1 {
-    font-size: 1.5rem;
+  .filter-label {
+    display: none;
+  }
+
+  .post-row.has-folio {
+    padding-left: 2.5rem;
+  }
+
+  .post-folio {
+    top: 1.95rem;
+    font-size: 1.375rem;
+  }
+
+  .post-stats {
+    width: 100%;
+    margin-left: 0;
   }
 
   .search-form {
@@ -1568,132 +1712,750 @@ input[type="range"] {
   .search-form .field {
     flex-basis: 100%;
   }
-
-  /* The counts drop to their own line rather than squeezing the tags. */
-  .post-stats {
-    width: 100%;
-    margin-top: 0.35rem;
-    margin-left: 0;
-  }
 }
 
-/* Story, comments, and profiles */
+/* ──────────────────────── Pages: the shared column ──────────────────────── */
 
-/* Every reading page hangs under the same bar, at the header's height and with
-   the header's hairline, so moving between the feed and a piece doesn't shift
-   the page down a few pixels. */
-/* The bar carries five controls on a profile and four on a piece, which is
-   about 470px of content against 288px of phone. It wraps rather than
-   overflowing: `overflow-x: clip` on the document means anything pushed past
-   the right edge is not merely off-screen but unreachable, with no scrollbar
-   to recover it. Wrapping costs a second line and loses nothing. */
-.app-topbar {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  flex-wrap: wrap;
-  row-gap: 0;
-  min-height: var(--header-h);
-  padding: 0.5rem clamp(1rem, 4vw, 2.5rem);
-  border-bottom: 1px solid var(--rule);
-}
-
-/* The right-hand group is a flex row of its own, so it needs the same. */
-.app-topbar > .hstack {
-  flex-wrap: wrap;
-  min-width: 0;
-}
-
+.search-page,
+.account-page,
+.library-page,
+.studio-page,
 .story-page,
 .comments-page,
 .profile-page {
   min-height: 100vh;
 }
 
-.story-layout {
-  display: flex;
-  justify-content: center;
-  padding: clamp(2rem, 6vw, 3.5rem) 1.5rem 5rem;
+.search-content,
+.account-content,
+.library-content,
+.studio-content,
+.comments-content {
+  width: min(100% - 2 * var(--gutter), var(--measure-feed));
+  margin: 0 auto;
+  padding: clamp(2.5rem, 6vw, 4.5rem) 0 6rem;
 }
 
-/* The reading surface was a rounded, shadowed card floating on a tinted page.
-   It is a plate now — panel, one hairline, no lift drawn in shadow. Its width
-   is deliberately not clamped here: the reader sets their own line length, and
-   the wrapper that carries that preference is the one that owns the measure. */
-.story-article {
-  width: 100%;
-  padding: clamp(1.75rem, 5vw, 3rem);
+.studio-content {
+  width: min(100% - 2 * var(--gutter), 56rem);
 }
 
-/* Which chapter of what, above the title: a marker rather than a heading, so
-   it takes the eyebrow voice and centres over the centred title. */
-.story-series {
-  display: block;
-  margin-bottom: 0.875rem;
-  text-align: center;
-}
-
-/* The one piece of display type on the site. Centred — a chapter page is the
-   place centring belongs — and balanced, so a long title doesn't break to a
-   single orphaned word. */
-.story-title {
-  margin: 0 0 0.875rem;
+/* A page title is display type: large, tight, and left-hung. */
+.search-content h1,
+.account-content h1,
+.library-content h1,
+.studio-content h1 {
+  margin: 0.75rem 0 1rem;
   color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 6.5vw, 4.25rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 0.98;
+}
+
+.search-content > p,
+.account-content > p,
+.library-content > p,
+.studio-content > p {
+  max-width: 36em;
+  margin: 0 0 1.75rem;
+  color: var(--text-muted);
   font-family: var(--font-serif);
+  font-size: 1.125rem;
+  line-height: 1.55;
+}
+
+.search-content > .eyebrow,
+.account-content > .eyebrow,
+.library-content > .eyebrow,
+.studio-content > .eyebrow,
+.collection-heading > .eyebrow {
+  color: var(--accent);
+}
+
+.search-content h2.eyebrow,
+.studio-content h2.eyebrow {
+  margin-bottom: 1rem;
+}
+
+.search-results {
+  margin-top: 2rem;
+}
+
+/* Search */
+
+.search-scopes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.search-hits,
+.explore-list,
+.studio-list {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search-hit,
+.explore-row {
+  padding-block: 1.25rem;
+}
+
+.search-hit-title,
+.explore-row-title,
+.studio-row-title {
+  margin: 0 0 0.375rem;
+  color: var(--ink);
+  font-family: var(--font-display);
   font-size: 1.75rem;
   font-weight: 400;
-  line-height: 1.3;
-  text-align: center;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
 }
 
-/* The short centred rule §1.6 draws .rule-center for: under a centred title a
-   fade anchored at one end reads as lopsided, so this one fades both ways. */
-.story-title + .rule-center {
-  width: 7rem;
-  margin: 0 auto 1.5rem;
+.search-hit-title a:hover,
+.explore-row-title a:hover,
+.studio-row-title a:hover {
+  color: var(--accent);
 }
 
-/* The byline is the seam between the title and the prose, so it is drawn as
-   one: a band of small type held between two hairlines. */
-.story-byline {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  margin-bottom: 2rem;
-  padding-block: 0.75rem;
-  border-block: 1px solid var(--rule);
+.search-hit-excerpt {
+  max-width: 38em;
+  margin: 0 0 0.5rem;
   color: var(--text-muted);
-  font-size: 0.8125rem;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.search-hit-excerpt mark {
+  padding: 0 0.1em;
+  background: var(--accent-dim);
+  color: var(--ink);
+  box-shadow: inset 0 -1px 0 var(--accent);
+}
+
+.search-hit-meta,
+.studio-row-meta,
+.studio-row-figures {
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.explore-tags {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.explore-tags .meta {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+}
+
+/* Studio */
+
+.studio-totals {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 0 2.5rem;
+  border-block: 1px solid var(--ink);
+}
+
+.studio-totals > div {
+  padding: 1rem 1.25rem 1.25rem;
+  border-left: 1px solid var(--rule);
+}
+
+.studio-totals > div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.studio-totals dd {
+  margin-top: 0.5rem;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  line-height: 1;
+}
+
+.studio-row {
+  padding-block: 1.25rem;
+}
+
+.studio-row-figures {
+  margin-top: 0.375rem;
+  color: var(--text-muted);
+}
+
+@media (max-width: 640px) {
+  .studio-totals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .studio-totals > div:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .studio-totals > div:nth-child(n + 3) {
+    border-top: 1px solid var(--rule);
+  }
+}
+
+/* Account */
+
+.account-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 2rem;
+}
+
+.account-section {
+  padding: 1.75rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.account-section:first-child {
+  border-top: 1px solid var(--ink);
+}
+
+.account-content > .account-section:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.account-section > .dim {
+  margin: 0.5rem 0 1rem;
+  line-height: 1.6;
+}
+
+.account-section h2 {
+  margin: 0 0 0.25rem;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.account-handle {
+  margin-top: 0.5rem;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1.1;
+}
+
+.account-stat {
+  margin-top: 0.5rem;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
 }
 
-.story-byline .avatar {
-  width: 1.625rem;
-  height: 1.625rem;
+.account-stat strong {
+  color: var(--ink);
+  font-weight: 500;
 }
 
-/* A handle in a byline is part of the line, not a brighter thing inside it. */
-.story-byline a {
-  color: inherit;
+.security-section .field {
+  max-width: 24rem;
 }
 
-.story-byline a:hover {
+.recovery-code {
+  display: block;
+  width: fit-content;
+  padding: 0.625rem 0.875rem;
+  border: 1px dashed var(--rule-strong);
+  background: var(--bg-panel);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  letter-spacing: 0.08em;
+}
+
+.taste-grid {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  margin-top: 1rem;
+}
+
+.taste-list {
+  margin-top: 0.5rem;
+  list-style: none;
+}
+
+.taste-list li {
+  padding-block: 0.5rem;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.9375rem;
+}
+
+.taste-list a {
+  color: var(--text);
+}
+
+.taste-list a:hover {
+  color: var(--accent);
+}
+
+.taste-fill,
+.library-fill {
+  display: block;
+  height: 2px;
+  margin-top: 0.5rem;
+  background: var(--rule);
+}
+
+.taste-fill > span,
+.library-fill > span {
+  display: block;
+  height: 2px;
+  background: var(--accent);
+}
+
+/* Library */
+
+.library-section {
+  margin-top: 3rem;
+}
+
+.library-section > .section-heading {
+  margin: 0;
+}
+
+.library-list {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.library-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1rem 0;
+}
+
+.library-row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.library-title {
+  display: block;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+
+.library-row-main:hover .library-title {
+  color: var(--accent);
+}
+
+.library-row .meta {
+  display: block;
+  margin-top: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.library-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 0.75rem 0;
+  border-block: 1px solid var(--rule);
+}
+
+.library-section .empty-state {
+  padding-block: 1.25rem;
+}
+
+.resume-offer {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+  padding-inline: 0.875rem;
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--accent);
+  background: var(--bg-panel);
+}
+
+.resume-offer .meta {
+  margin-left: auto;
+  font-family: var(--font-mono);
+}
+
+/* Notifications */
+
+.notification-day {
+  margin: 2rem 0 0;
+}
+
+.notification-list {
+  margin: 0.75rem 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.notification-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 1rem 0 1rem 1.25rem;
+}
+
+.notification-text {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.notification-new .notification-text {
   color: var(--ink);
 }
 
-/* Everything after the prose — the chapter pair, the reactions, the tags, the
-   thread — is separated by a rule rather than boxed. */
+/* Unread is marked as a scribe would: a rubric lozenge in the margin. */
+.notification-new::after {
+  content: "";
+  position: absolute;
+  top: 1.5rem;
+  left: 0.125rem;
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  transform: rotate(45deg);
+}
+
+.notification-quote {
+  margin: 0;
+  padding-left: 0.875rem;
+  border-left: 2px solid var(--rule-strong);
+  color: var(--text-muted);
+  font-family: var(--font-serif);
+  font-style: italic;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* Series and reading lists */
+
+.collection-hero {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+}
+
+.collection-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.collection-heading h1 {
+  margin-top: 0.5rem;
+}
+
+.collection-actions {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-left: auto;
+  padding-top: 0.5rem;
+}
+
+.collection-note {
+  max-width: 38em;
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.chapter-list {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+
+.chapter-list > li:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.chapter-row {
+  padding: 1rem 0;
+}
+
+.chapter-link {
+  display: block;
+}
+
+.chapter-link > .eyebrow,
+.chapter-link > .meta {
+  display: block;
+}
+
+.chapter-link > .eyebrow {
+  color: var(--accent);
+}
+
+.chapter-link > .library-title {
+  margin-top: 0.25rem;
+}
+
+.chapter-link > .meta {
+  margin-top: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.chapter-link:hover .library-title {
+  color: var(--accent);
+}
+
+.list-form {
+  gap: 1rem;
+  max-width: 34rem;
+  margin-top: 1.25rem;
+  padding: 1.5rem;
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--accent);
+  background: var(--bg-panel);
+}
+
+.list-item-tools {
+  flex-wrap: wrap;
+  gap: 0.125rem;
+  justify-content: flex-end;
+}
+
+.list-note {
+  max-width: 38em;
+  margin: 0.375rem 0 0;
+  color: var(--text-muted);
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* Safety and moderation */
+
+.safety-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rule);
+}
+
+.safety-row .ghost {
+  padding-inline: 0.5rem;
+  color: var(--text-faint);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.safety-row .ghost:first-child {
+  margin-left: -0.5rem;
+}
+
+.safety-row .ghost:hover,
+.safety-row .ghost.on {
+  color: var(--ink);
+}
+
+.safety-confirm {
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.safety-list {
+  margin-top: 0.75rem;
+  list-style: none;
+}
+
+.safety-list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+}
+
+.safety-list-row .eyebrow {
+  margin-right: 0.375rem;
+}
+
+.report-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.125rem 0;
+}
+
+.report-detail {
+  color: var(--text);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.report-quote {
+  padding-left: 0.875rem;
+  border-left: 2px solid var(--rule-strong);
+  color: var(--text-muted);
+  font-family: var(--font-serif);
+  line-height: 1.6;
+}
+
+.report-gone {
+  color: var(--text-faint);
+  font-style: italic;
+}
+
+/* ──────────────────────────────── Reading ──────────────────────────────── */
+
+.story-layout {
+  display: flex;
+  justify-content: center;
+  padding: clamp(2.5rem, 7vw, 5rem) var(--gutter) 6rem;
+}
+
+/* The piece sits directly on the page. No card: the page is the card. */
+.story-article {
+  width: 100%;
+  max-width: var(--measure);
+  margin: 0 auto;
+}
+
+.story-head {
+  margin-bottom: 2.75rem;
+  text-align: center;
+}
+
+.story-series {
+  display: block;
+  margin-bottom: 1.25rem;
+  color: var(--accent);
+  text-align: center;
+}
+
+.story-series a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.story-title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 7.5vw, 5rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 0.98;
+  text-align: center;
+}
+
+.story-title + .rule-center {
+  margin: 1.75rem auto 1.25rem;
+}
+
+.story-byline {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.story-by {
+  color: var(--text-muted);
+  font-family: var(--font-serif);
+  font-size: 1.1875rem;
+  font-style: italic;
+}
+
+.story-by a {
+  color: var(--ink);
+  font-style: normal;
+}
+
+.story-by a:hover {
+  color: var(--accent);
+}
+
+.story-facts {
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.story-head .cw-plate {
+  text-align: left;
+}
+
+.author-note {
+  padding: 1rem 1.25rem;
+  margin-bottom: 2.5rem;
+  border: 0;
+  border-block: 1px solid var(--rule);
+  background: transparent;
+}
+
+.author-note .eyebrow {
+  color: var(--accent);
+}
+
 .story-section {
-  margin-top: 2.5rem;
+  margin-top: 3rem;
   padding-top: 1.5rem;
   border-top: 1px solid var(--rule);
 }
 
 .story-nav {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 1rem;
+  border-top: 1px solid var(--ink);
+}
+
+.story-nav .ghost {
+  max-width: 48%;
+  padding: 0.75rem 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 400;
+}
+
+.story-nav .ghost:hover {
+  background: transparent;
+  color: var(--accent);
+}
+
+.story-nav .ghost:last-child {
+  text-align: right;
 }
 
 .story-tags {
@@ -1703,45 +2465,229 @@ input[type="range"] {
   margin-top: 1.5rem;
 }
 
-/* Comments. A thread is a column of remarks with an avatar in the gutter; the
-   only structure it needs is space and, for replies, a hairline. */
+/* The prose. */
+.reader {
+  --prose-gap: 1.25rem;
+  gap: var(--prose-gap);
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+  line-height: 1.75;
+}
+
+.reader p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+/* A rubricated initial opens the piece, as it would a manuscript. */
+.story-article .reader > p:first-of-type::first-letter,
+.story-article .cw-veiled > p:first-of-type::first-letter {
+  float: left;
+  margin: 0.08em 0.1em 0 0;
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 4.6em;
+  line-height: 0.8;
+}
+
+.reader h1,
+.reader h2,
+.reader h3 {
+  margin: calc(3rem - var(--prose-gap)) 0 calc(1.25rem - var(--prose-gap));
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.15;
+  text-align: center;
+  text-indent: 0;
+}
+
+.reader h1 {
+  font-size: 2rem;
+}
+
+.reader h2 {
+  font-size: 1.75rem;
+}
+
+.reader h3 {
+  font-size: 1.5rem;
+}
+
+.reader > :first-child {
+  margin-top: 0;
+}
+
+.reader em,
+.reader i,
+.reader strong,
+.reader b {
+  color: var(--ink);
+}
+
+.reader blockquote {
+  margin-block: calc(2rem - var(--prose-gap));
+  padding-left: 1.5rem;
+  border-left: 2px solid var(--accent);
+  color: var(--text-muted);
+  font-style: italic;
+  line-height: 1.7;
+}
+
+.reader ul,
+.reader ol {
+  margin: 0;
+  padding-left: 1.5rem;
+}
+
+.reader li::marker {
+  color: var(--accent);
+}
+
+.reader ol > li::marker {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A scene break is a fleuron: three rubric lozenges. */
+.reader hr {
+  --scene-break: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 12'%3E%3Cpath d='M12 1l5 5-5 5-5-5zM36 1l5 5-5 5-5-5zM60 1l5 5-5 5-5-5z' fill='black'/%3E%3C/svg%3E");
+  width: 4.5rem;
+  height: 0.75rem;
+  margin: 2.75rem auto;
+  border: 0;
+  background-color: var(--accent);
+  -webkit-mask: var(--scene-break) center / contain no-repeat;
+  mask: var(--scene-break) center / contain no-repeat;
+}
+
+.reader code {
+  padding: 0.1em 0.3em;
+  background: var(--bg-sunken);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+
+.wikilink {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  width: 100%;
+  height: 3px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  animation: reading-progress linear;
+  animation-timeline: scroll(root block);
+}
+
+@keyframes reading-progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Content warnings: ochre, because a warning asks the reader to wait. */
+.cw-plate {
+  margin: 0 0 1.75rem;
+  padding: 0.875rem 1rem;
+  border: 0;
+  border-left: 3px solid var(--ember);
+  background: var(--ember-dim);
+}
+
+.cw-eyebrow {
+  display: block;
+  color: var(--ember);
+}
+
+.cw-text {
+  margin-top: 0.25rem;
+  color: var(--text);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.post-row .cw-eyebrow {
+  margin-bottom: 0.375rem;
+}
+
+.cw-veil {
+  position: relative;
+}
+
+.cw-veiled {
+  filter: blur(6px);
+  opacity: 0.6;
+  user-select: none;
+  pointer-events: none;
+}
+
+.cw-reveal {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 2rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.cw-reveal:hover {
+  color: var(--accent);
+}
+
+/* Comments */
+
 .comment-thread {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.75rem;
 }
 
 .comment {
   display: flex;
-  gap: 0.625rem;
+  gap: 0.75rem;
 }
 
 .comment > .avatar {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 1.75rem;
+  height: 1.75rem;
 }
 
-/* `min-width: 0` is what stops one unbroken word in a reply from widening the
-   whole thread past the column. */
 .comment-main {
   flex: 1;
   min-width: 0;
 }
 
-/* A comment is prose, so it is set in the serif — smaller and a little tighter
-   than a post body, because it is a remark and not a chapter. */
-.comment-body {
-  margin: 0 0 0.375rem;
-  color: var(--text);
-  font-family: var(--font-serif);
-  font-size: 0.9375rem;
-  line-height: 1.7;
+.comment-main > .meta:first-child {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
 }
 
-/* The serif surfaces that are not the reading surface. §1.6's wrap guard was
-   written for .prose and reaches only the piece itself; a pasted URL in a
-   comment, a reply, a bio or the masthead would otherwise run past its box and
-   be cut by the document's `overflow-x: clip` with nothing to scroll back. */
+.comment-body {
+  margin: 0 0 0.25rem;
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
 .comment-body,
 .reply-row p,
 .profile-bio,
@@ -1750,36 +2696,39 @@ input[type="range"] {
   overflow-wrap: anywhere;
 }
 
-/* Pulled back by the buttons' own padding so Reply starts on the text edge. */
 .comment-actions {
   display: flex;
   margin-left: -0.625rem;
 }
 
-/* Depth is a hairline and an indent, not a box. */
+.comment-actions .ghost {
+  font-size: 0.8125rem;
+}
+
 .comment-replies {
-  margin-top: 1rem;
+  margin-top: 1.25rem;
   padding-left: 1.25rem;
-  border-left: 1px solid var(--rule);
+  border-left: 1px solid var(--rule-strong);
 }
 
 .comment-replies .comment-thread {
-  gap: 1.25rem;
+  gap: 1.375rem;
 }
 
-/* Three levels is as far as the indent can go before a reply is one word per
-   line on a phone. Deeper replies keep their place in the thread and simply
-   stop stepping right. */
 .comment-replies .comment-replies .comment-replies .comment-replies {
   padding-left: 0;
   border-left: 0;
 }
 
-/* Below 640px the indent is not the only thing eating the column: each level
-   also costs an avatar and its gap, which the depth cap above does not remove.
-   Eight levels of that is 270px of the 288px a phone has. So on a phone the
-   avatar leaves the nested rows — the handle above the remark already says
-   whose it is — and the indent halves. */
+.comments-title {
+  margin-bottom: 0.5rem;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 5vw, 3.25rem);
+  letter-spacing: -0.015em;
+  line-height: 1;
+}
+
 @media (max-width: 640px) {
   .comment-replies .comment > .avatar {
     display: none;
@@ -1788,26 +2737,28 @@ input[type="range"] {
   .comment-replies {
     padding-left: 0.625rem;
   }
+
+  .story-nav {
+    flex-direction: column;
+  }
+
+  .story-nav .ghost {
+    max-width: none;
+  }
+
+  .reader blockquote {
+    padding-left: 1rem;
+  }
 }
 
-/* Profiles and threads are set at their own measures: a profile is a list and
-   takes the wide column, a thread is reading and takes the reading one. */
-.profile-content,
-.comments-content {
-  margin: 0 auto;
-  padding-block: clamp(2.5rem, 7vw, 4rem) 6rem;
-}
+/* ──────────────────────────────── Profile ──────────────────────────────── */
 
 .profile-content {
-  width: min(100% - 2rem, var(--measure-wide));
+  width: min(100% - 2 * var(--gutter), var(--measure-feed));
+  margin: 0 auto;
+  padding-block: clamp(2.5rem, 6vw, 4.5rem) 6rem;
 }
 
-.comments-content {
-  width: min(100% - 2rem, var(--measure));
-}
-
-/* The feed's gutter is on .empty-state so the stream's rows line up with it.
-   Inside a centred column there is nothing to line up with. */
 .profile-content .empty-state,
 .comments-content .empty-state {
   padding-inline: 0;
@@ -1816,87 +2767,127 @@ input[type="range"] {
 .profile-hero {
   display: flex;
   align-items: flex-start;
-  gap: 1rem;
-  padding-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 1.25rem 1.5rem;
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--ink);
 }
 
-.profile-hero .avatar {
-  width: 3.5rem;
-  height: 3.5rem;
+.profile-hero > .avatar {
+  width: 4.25rem;
+  height: 4.25rem;
+  margin-top: 0.375rem;
 }
 
-/* A handle is a name, and the piece a thread belongs to is a title: both are
-   the largest serif on a page that is otherwise a list. */
-.profile-handle,
-.comments-title {
+.profile-handle {
   color: var(--ink);
-  font-family: var(--font-serif);
-  font-size: 1.25rem;
-  line-height: 1.35;
-}
-
-.comments-title {
-  margin-bottom: 0.375rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 7vw, 4.5rem);
+  letter-spacing: -0.02em;
+  line-height: 0.95;
 }
 
 .profile-bio {
-  max-width: 52ch;
-  margin: 0.375rem 0 0.625rem;
+  max-width: 34em;
+  margin: 0.75rem 0;
   color: var(--text-muted);
   font-family: var(--font-serif);
-  font-size: 0.9375rem;
-  line-height: 1.7;
+  font-size: 1.125rem;
+  line-height: 1.55;
 }
 
-/* Tabs were a segmented control in a rounded, filled box. They are labels on a
-   rule now, and the one you are on takes the same accent wash every other
-   current selection on the site takes. */
+.profile-hero .meta {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+
+.profile-hero + .safety-row {
+  border-top: 0;
+}
+
 .profile-tabs {
   display: flex;
-  gap: 0.25rem;
-  margin-top: 1.75rem;
+  gap: 1.5rem;
+  margin-top: 2rem;
   border-bottom: 1px solid var(--rule);
 }
 
 .profile-tabs .ghost {
   min-height: 2.75rem;
-  text-transform: capitalize;
+  padding-inline: 0;
+  color: var(--text-faint);
+  font-size: 0.9375rem;
 }
 
-/* A series and a reply are both rows in a list, so they are drawn as rows: a
-   hairline above, the run closed with one below, and type inside. */
+.profile-tabs .ghost:hover {
+  background: transparent;
+  color: var(--ink);
+}
+
+.profile-tabs .ghost.on {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
 .series-row,
-.reply-row {
-  padding-block: 1.25rem;
+.reply-row,
+.list-row,
+.reaction-row {
+  padding-block: 1.375rem;
 }
 
 .series-row:last-child,
-.reply-row:last-child {
+.reply-row:last-child,
+.list-row:last-child,
+.reaction-row:last-child {
   border-bottom: 1px solid var(--rule);
 }
 
-.series-row > .serif {
+.series-row > .serif,
+.list-row > .serif,
+.reaction-row > .serif {
   color: var(--ink);
-  font-size: 1.125rem;
-  line-height: 1.4;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  line-height: 1.1;
 }
 
 .reply-row p {
-  margin: 0.375rem 0 0;
+  margin: 0.5rem 0 0;
   color: var(--text);
   font-family: var(--font-serif);
-  font-size: 0.9375rem;
-  line-height: 1.7;
+  font-size: 1.0625rem;
+  line-height: 1.65;
 }
 
-/* Account */
+@media (max-width: 640px) {
+  .profile-hero > .avatar {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
 
-/* Two panels: the masthead and the form. The masthead used to be a tinted
-   field; it is the page ground now, and the form sits on the panel, so the
-   seam between them is a change of surface with a hairline on it. */
+  .profile-tabs {
+    gap: 1.125rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .profile-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .profile-tabs .ghost {
+    flex: none;
+  }
+}
+
+/* ──────────────────────────── Auth and errors ──────────────────────────── */
+
 .auth-shell {
   display: grid;
-  grid-template-columns: minmax(20rem, 0.9fr) minmax(27.5rem, 1.1fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(26rem, 0.85fr);
   min-height: 100vh;
 }
 
@@ -1905,40 +2896,47 @@ input[type="range"] {
   flex-direction: column;
   justify-content: space-between;
   gap: 2rem;
-  padding: clamp(2rem, 6vw, 4.5rem);
-  border-right: 1px solid var(--rule);
+  padding: clamp(2rem, 5vw, 4rem);
+  border-right: 3px double var(--rule-strong);
 }
 
 .auth-story > div {
-  max-width: 34rem;
+  max-width: 44rem;
 }
 
-/* The largest type in the app, and still the voice a post title is set in:
-   serif at regular weight, with none of the tightened tracking a display face
-   needs and a text face does not. */
+.auth-story .eyebrow {
+  color: var(--accent);
+}
+
 .auth-story h1 {
-  margin: 0.75rem 0;
+  margin: 1.25rem 0 1.5rem;
   color: var(--ink);
-  font-family: var(--font-serif);
-  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 7vw, 6.25rem);
   font-weight: 400;
-  line-height: 1.2;
+  letter-spacing: -0.025em;
+  line-height: 0.94;
 }
 
-/* The masthead's one paragraph is editorial copy rather than interface, and it
-   is set as prose for the same reason a bio is. */
+.auth-story h1 em {
+  color: var(--accent);
+}
+
 .auth-story p {
-  max-width: 47ch;
+  max-width: 32em;
   margin: 0;
   color: var(--text-muted);
   font-family: var(--font-serif);
-  font-size: 0.9375rem;
-  line-height: 1.7;
+  font-size: 1.1875rem;
+  line-height: 1.55;
 }
 
 .auth-story small {
   color: var(--text-faint);
-  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 .auth-panel {
@@ -1951,10 +2949,11 @@ input[type="range"] {
 .auth-title {
   margin: 0 0 0.5rem;
   color: var(--ink);
-  font-family: var(--font-serif);
-  font-size: 1.5rem;
+  font-family: var(--font-display);
+  font-size: 2.75rem;
   font-weight: 400;
-  line-height: 1.3;
+  letter-spacing: -0.015em;
+  line-height: 1;
 }
 
 .auth-mobile-brand {
@@ -1971,68 +2970,57 @@ input[type="range"] {
 }
 
 .error-page > div {
-  max-width: 35rem;
+  max-width: 40rem;
   margin-bottom: 8vh;
 }
 
+.error-page .eyebrow {
+  color: var(--accent);
+}
+
 .error-page h1 {
-  margin: 0.625rem 0;
+  margin: 0.75rem 0 1rem;
   color: var(--ink);
-  font-family: var(--font-serif);
-  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 6vw, 4.5rem);
   font-weight: 400;
-  line-height: 1.25;
+  letter-spacing: -0.02em;
+  line-height: 0.98;
 }
 
 .error-page p {
-  max-width: 46ch;
-  margin: 0 0 1.5rem;
+  max-width: 34em;
+  margin: 0 0 1.75rem;
   color: var(--text-muted);
-  line-height: 1.7;
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  line-height: 1.6;
 }
 
-/* On a phone the piece runs to the edges: the plate's own border would be a
-   line down the outside of the screen, and the page has nothing else on it to
-   distinguish the surface from. */
-@media (max-width: 640px) {
-  .story-layout {
-    padding: 0 0 4rem;
+@media (max-width: 900px) {
+  .auth-shell {
+    display: block;
   }
 
-  .story-article {
-    padding-inline: 1rem;
-    border-inline: 0;
-    border-top: 0;
-  }
-
-  /* Two chapter titles will not sit side by side in 320px. */
-  .story-nav {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .profile-hero .avatar {
-    width: 2.5rem;
-    height: 2.5rem;
-  }
-
-  /* The one strip on these pages that may outrun the column, so it scrolls
-     deliberately and without a scrollbar. */
-  .profile-tabs {
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .profile-tabs::-webkit-scrollbar {
+  .auth-story {
     display: none;
   }
 
   .auth-panel {
+    min-height: 100vh;
     padding-inline: 1rem;
+  }
+
+  .auth-mobile-brand {
+    display: block;
   }
 }
 
-/* Text editor */
+/* ─────────────────────────────── Text editor ─────────────────────────────── */
+
+/* The desk: the document tree, the sheet, and what links here. Layout
+   mechanics are unchanged from the previous system; surfaces and type follow
+   the rubric tokens above. */
 
 /* Three columns like the feed's, except the middle one is written in rather
    than read: the document tree, the sheet, and what links here. Focus mode
@@ -2084,6 +3072,7 @@ input[type="range"] {
    the eyebrow voice rather than a second, nearly identical one. */
 .editor-brand-row > span {
   color: var(--text-faint);
+  font-family: var(--font-mono);
   font-size: 0.6875rem;
   letter-spacing: 0.14em;
   line-height: 1.4;
@@ -2098,8 +3087,10 @@ input[type="range"] {
   border: 0;
   background: transparent;
   color: var(--ink);
-  font-size: 0.9375rem;
-  font-weight: 500;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.1;
 }
 
 /* The tree is the densest list in the app, so its rows are contiguous: a hover
@@ -2139,6 +3130,7 @@ input[type="range"] {
 .doc-row.is-current {
   background: var(--accent-dim);
   color: var(--ink);
+  box-shadow: inset 2px 0 0 var(--accent);
 }
 
 /* The row's own colour lifts to --ink when it is hovered or open, but its word
@@ -2330,10 +3322,10 @@ input[type="range"] {
   border: 0;
   background: transparent;
   color: var(--ink);
-  font-family: var(--font-serif);
-  font-size: 1.125rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
   font-weight: 400;
-  line-height: 1.4;
+  line-height: 1.2;
 }
 
 /* The desk the sheet lies on. In flow mode there is no sheet, so the surface
@@ -2363,15 +3355,16 @@ input[type="range"] {
   padding-bottom: 0;
 }
 
-/* A page, not a card: one hairline and a change of surface. It used to be a
-   rounded box with a 32px drop shadow, which is the single loudest thing on a
-   screen whose whole job is to disappear behind a paragraph. */
+/* A sheet on a desk: one hairline, a change of surface, and a long soft fall
+   of shadow below it — the editor's only shadow, and the reason the sheet
+   reads as paper rather than as a box. */
 .editor-sheet {
   position: relative;
   margin: 0 auto;
   max-width: 100%;
   border: 1px solid var(--rule);
   background: var(--bg-panel);
+  box-shadow: 0 1.5rem 3rem -2rem var(--shadow-float);
 }
 
 .editor-main.is-flow .editor-sheet {
@@ -2712,7 +3705,7 @@ input[type="range"] {
   border: 1px solid var(--rule);
   background: var(--bg-sunken);
   color: var(--text-faint);
-  font-family: ui-monospace, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 0.6875rem;
 }
 
@@ -2905,835 +3898,3 @@ input[type="range"] {
    line says, so the two are never used together — and the headings and quotes
    below need to know what it currently is in order to make their own margins
    add up to the figures §1.4 states. */
-.reader {
-  --prose-gap: 1.5rem;
-  gap: var(--prose-gap);
-  color: var(--text);
-  font-family: var(--font-serif);
-  line-height: 1.8;
-}
-
-.reader p {
-  margin: 0;
-  text-wrap: pretty;
-}
-
-/* A heading inside a piece is chapter furniture, not display type: the post
-   title above it is the only large thing on the page, so these step down to
-   just above the body and centre under it. §1.4 asks for 3.5rem above and
-   1.5rem below; flex gap does not collapse with margins, so the margin is the
-   figure minus whatever gap the surface is currently set to — which makes both
-   paragraph modes resolve to the same separation instead of one of them
-   silently halving it. */
-.reader h1,
-.reader h2,
-.reader h3 {
-  margin: calc(3.5rem - var(--prose-gap)) 0 calc(1.5rem - var(--prose-gap));
-  color: var(--ink);
-  font-family: var(--font-serif);
-  font-weight: 400;
-  line-height: 1.4;
-  text-align: center;
-  /* The indented paragraph mode indents every first line, including a centred
-     one, which reads as a heading knocked off its axis. */
-  text-indent: 0;
-}
-
-.reader h1 {
-  font-size: 1.25rem;
-}
-
-.reader h2 {
-  font-size: 1.125rem;
-}
-
-.reader h3 {
-  font-size: 1rem;
-}
-
-/* A piece that opens on a heading opens at the top of the surface. */
-.reader > :first-child {
-  margin-top: 0;
-}
-
-/* Emphasis is the one thing that brightens mid-paragraph. */
-.reader em,
-.reader i,
-.reader strong,
-.reader b {
-  color: var(--ink);
-}
-
-/* Deliberately not italic: a long quoted passage set in italic is a long
-   passage nobody finishes. It steps back a hair in size and colour and takes a
-   hairline down its left instead. */
-.reader blockquote {
-  /* §1.4's 2.25rem, less the gap already sitting either side of it. */
-  margin-block: calc(2.25rem - var(--prose-gap));
-  padding-left: 1.5rem;
-  border-left: 1px solid var(--rule);
-  color: var(--text-muted);
-  font-size: 0.97em;
-  font-style: normal;
-  line-height: 1.8;
-}
-
-.reader ul,
-.reader ol {
-  margin: 0;
-  padding-left: 1.5rem;
-}
-
-/* The bullet is punctuation, not content. */
-.reader li::marker {
-  color: var(--text-faint);
-}
-
-/* Tabular figures so a numbered list keeps one column down its left edge. */
-.reader ol > li::marker {
-  font-variant-numeric: tabular-nums;
-}
-
-/* The scene break: a rule broken by a small device rather than a line drawn
-   straight across the column, because the space between two scenes is a beat
-   and not a division. The SVG is a stencil rather than a picture — the black
-   in it is never painted, it only decides which parts of the --text-faint fill
-   show through — so the ornament takes the theme like every other mark on the
-   page and no colour is written into the rule. */
-.reader hr {
-  --scene-break: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 16' fill='none' stroke='black' stroke-width='1' stroke-linecap='round'%3E%3Cline x1='8' y1='8' x2='94' y2='8' opacity='.35'/%3E%3Cline x1='146' y1='8' x2='232' y2='8' opacity='.35'/%3E%3Cpolygon points='120,2 126,8 120,14 114,8' fill='black' stroke='none' opacity='.8'/%3E%3Ccircle cx='104' cy='8' r='1.75' fill='black' stroke='none' opacity='.55'/%3E%3Ccircle cx='136' cy='8' r='1.75' fill='black' stroke='none' opacity='.55'/%3E%3C/svg%3E");
-  width: 15rem;
-  max-width: 60%;
-  height: 1rem;
-  margin: 3rem auto;
-  border: 0;
-  background-color: var(--text-faint);
-  opacity: 0.5;
-  -webkit-mask: var(--scene-break) center / contain no-repeat;
-  mask: var(--scene-break) center / contain no-repeat;
-}
-
-/* Code in a story is a fragment of something else, so it sits in the inset
-   surface every other quoted-in thing on the site sits in. */
-.reader code {
-  padding: 0.1em 0.3em;
-  background: var(--bg-sunken);
-  font-family: ui-monospace, Menlo, monospace;
-  font-size: 0.9em;
-}
-
-/* A wiki link is a reference to another piece, not a link — the parser emits a
-   span, and nothing here navigates. So it takes the ink a piece of emphasis
-   takes and marks itself with a hairline underline rather than a colour, which
-   would read as something you could click. */
-.wikilink {
-  color: var(--ink);
-  text-decoration: underline;
-  text-decoration-color: var(--rule-strong);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.15em;
-}
-
-/* The reading progress hairline: a rule across the top of a piece that fills
-   as the page scrolls. No percentage, no badge, nothing at the end — it is a
-   scrollbar with better manners. It is driven by the scroll position itself
-   rather than by script, so it cannot fall out of step with the page and costs
-   nothing to run; where scroll-driven animation is unsupported the rule simply
-   never leaves zero width and nothing is missed. */
-.reading-progress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 30;
-  width: 100%;
-  height: 1px;
-  background: var(--rule-strong);
-  transform: scaleX(0);
-  transform-origin: 0 50%;
-  animation: reading-progress linear;
-  animation-timeline: scroll(root block);
-}
-
-@keyframes reading-progress {
-  to {
-    transform: scaleX(1);
-  }
-}
-
-.clamp2 {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-}
-
-/* What is left after every surface took its own responsive rules: the two
-   things that belong to more than one page, and so to none of the sections
-   above. */
-@media (max-width: 900px) {
-  /* The header that appears at this width already carries the same button, and
-     one page should only offer to open the editor once. */
-  .feed-intro > .primary-link {
-    display: none;
-  }
-
-  /* The masthead and the form will not stand side by side in this much room.
-     The masthead is context, so the form takes the screen and the mark the
-     masthead was carrying comes back above it. */
-  .auth-shell {
-    display: block;
-  }
-
-  .auth-story {
-    display: none;
-  }
-
-  .auth-panel {
-    min-height: 100vh;
-  }
-
-  .auth-mobile-brand {
-    display: block;
-  }
-}
-
-@media (max-width: 640px) {
-  /* A narrower column can spare less of itself to the quote's indent. */
-  .reader blockquote {
-    padding-left: 1rem;
-  }
-}
-
-/* The reading beacon's only visible surface. §4.4 allows one affordance on
-   returning to a part-read post and never an automatic jump, so it is a
-   hairline row in the article's own flow rather than anything floating: a
-   reader who would rather begin again reads straight past it. */
-.resume-offer {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 2rem;
-  border-bottom: 1px solid var(--rule);
-}
-
-/* The row sets the height, so the control gives up its own horizontal inset
-   and its label starts on the same line as the prose below it. */
-.resume-offer .ghost {
-  margin-left: -10px;
-}
-
-.resume-offer .meta {
-  margin-left: auto;
-}
-
-/* ————— The library: /library and /library/history ————— */
-
-/* The shell is /search and /account's, and `.library-page` / `.library-content`
-   are carried in those rules' own selector lists above rather than restated
-   here: three pages with one layout should not be able to drift apart. What is
-   left below is only what the shelves themselves need. */
-
-.library-section {
-  margin-top: 2.5rem;
-}
-
-.library-section > .section-heading {
-  margin: 0;
-}
-
-.library-list {
-  margin: 0.5rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* Title, one line of context, and the fill under both, with room at the end of
-   the line for a control that belongs to the row rather than to the link. The
-   left padding keeps the text clear of the 2px marker .row slides in on hover. */
-.library-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  padding: 0.875rem 0.75rem;
-}
-
-.library-row-main {
-  flex: 1;
-  min-width: 0;
-}
-
-.library-title {
-  display: block;
-  font-size: 1.0625rem;
-  line-height: 1.4;
-}
-
-.library-row .meta {
-  display: block;
-  margin-top: 0.25rem;
-}
-
-/* Progress as a rule that fills rather than a bar in a track: the same 1px
-   instrument the post page reads with, at the foot of the row it describes. */
-.library-fill {
-  display: block;
-  height: 1px;
-  margin-top: 0.625rem;
-  background: var(--rule);
-}
-
-.library-fill > span {
-  display: block;
-  height: 1px;
-  background: var(--rule-strong);
-}
-
-/* A count and one destructive control, sharing a line until they cannot. */
-.library-tools {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.75rem 1rem;
-  padding: 0.75rem 0;
-  border-top: 1px solid var(--rule);
-  border-bottom: 1px solid var(--rule);
-}
-
-/* An empty section is a sentence; it does not need the room an empty feed takes. */
-.library-section .empty-state {
-  padding-block: 1.25rem;
-}
-
-/* Bookmarks */
-
-/* In a feed row the bookmark sits in a line of labels, where a button at the
-   interface's own size and weight would be the loudest thing in a quiet row.
-   It keeps the metadata line's type and gives its horizontal padding back so
-   the run stays evenly spaced, and it marks itself the way the row's other
-   text does — by going from faint to full — rather than with a wash. */
-.post-footer .ghost {
-  padding-inline: 0;
-  color: var(--text-faint);
-  font-size: 0.75rem;
-  font-weight: 400;
-}
-
-.post-footer .ghost:hover,
-.post-footer .ghost.on {
-  background: transparent;
-  color: var(--ink);
-}
-
-/* ————————————————————————————————————————————————————————————————
-   Safety: content warnings, and the mute/block/report controls (§2.5)
-   ———————————————————————————————————————————————————————————————— */
-
-/* The warning sits above the title in a plate, and --ember carries it: this is
-   work the reader is being told something about before they start, which is the
-   same "handle with care" the draft mark uses. Nothing here is red — a content
-   warning is courtesy from the author, not a fault. */
-.cw-plate {
-  margin-bottom: 1.25rem;
-  padding: 0.75rem 0.875rem;
-  border-left: 2px solid var(--ember);
-}
-
-.cw-eyebrow {
-  color: var(--ember);
-  display: block;
-}
-
-.cw-text {
-  margin-top: 0.25rem;
-  color: var(--text);
-  font-size: 0.9375rem;
-  line-height: 1.5;
-}
-
-/* On a feed row the warning is one line of label above the title, in the same
-   ember, and it does not get a plate — a row is not a page. */
-.post-row .cw-eyebrow {
-  margin-bottom: 0.25rem;
-}
-
-/* The veil. The prose is present and laid out; only its rendering is softened,
-   so nothing reflows when the reader lifts it. `user-select: none` stops a
-   drag-select from lifting the words out from under the blur. */
-.cw-veil {
-  position: relative;
-}
-
-.cw-veiled {
-  filter: blur(6px);
-  opacity: 0.6;
-  user-select: none;
-  pointer-events: none;
-}
-
-/* One control over the whole veil rather than a button beneath it: the offer is
-   "tap the piece to read it", so the hit area is the piece. */
-.cw-reveal {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding-top: 2rem;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--text-muted);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-}
-
-.cw-reveal:hover {
-  color: var(--ink);
-}
-
-/* The run of quiet controls under a piece or beside a profile. It reads as
-   metadata until it is looked at, which is the point: these are not calls to
-   action. */
-.safety-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--rule);
-}
-
-.safety-row .ghost {
-  padding-inline: 0.5rem;
-  color: var(--text-faint);
-  font-size: 0.75rem;
-  font-weight: 400;
-}
-
-.safety-row .ghost:hover,
-.safety-row .ghost.on {
-  color: var(--ink);
-}
-
-.safety-confirm {
-  flex-wrap: wrap;
-  gap: 0.375rem;
-}
-
-/* /account's blocked and muted lists, and the moderation queue: hairline rows,
-   as everywhere else a list of things appears. */
-.safety-list {
-  list-style: none;
-  margin-top: 0.5rem;
-}
-
-.safety-list-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.625rem 0.75rem;
-}
-
-.safety-list-row .eyebrow {
-  margin-right: 0.375rem;
-}
-
-/* One report in the queue: reason, target, the reporter's words, and the two
-   ways it can end. */
-.report-row {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  padding: 0.875rem 0.75rem;
-}
-
-.report-detail {
-  color: var(--text);
-  font-size: 0.9375rem;
-  line-height: 1.5;
-}
-
-/* The reported text itself, set apart so a moderator never mistakes it for the
-   page speaking. */
-.report-quote {
-  padding-left: 0.75rem;
-  border-left: 1px solid var(--rule-strong);
-  color: var(--text-muted);
-  font-family: var(--font-serif);
-  line-height: 1.6;
-}
-
-/* A report whose target has been deleted. It still closes; there is simply
-   nothing left to act on. */
-.report-gone {
-  color: var(--text-faint);
-  font-style: italic;
-}
-
-/* ————— Profile tabs (§2.2) —————
-
-   Four sections became six, and two of them are two words long. The old strip
-   capitalised its labels because they were tab *keys* rendered directly; the
-   labels are written now, so capitalising would title-case "Reading lists". */
-.profile-tabs .ghost {
-  text-transform: none;
-}
-
-/* A reading list and a reaction are rows in the same family as .series-row —
-   a hairline above, the run closed with one below, a serif name and one line
-   of meta — so they take the same shape rather than a second one. */
-.list-row,
-.reaction-row {
-  padding-block: 1.25rem;
-}
-
-.list-row:last-child,
-.reaction-row:last-child {
-  border-bottom: 1px solid var(--rule);
-}
-
-.list-row > .serif,
-.reaction-row > .serif {
-  color: var(--ink);
-  font-size: 1.125rem;
-  line-height: 1.4;
-}
-
-/* A list's own description is the curator's sentence about it, so it is set as
-   prose and stopped at the measure a sentence wants rather than the row's. */
-.list-note {
-  max-width: 60ch;
-  margin: 0.375rem 0 0;
-  color: var(--text-muted);
-  font-family: var(--font-serif);
-  font-size: 0.9375rem;
-  line-height: 1.6;
-}
-
-/* ————— notifications (§2.4) —————
-   The count in the chrome and the hairline list at /notifications. Everything
-   here is the ramp: no colour marks an unread row, because a colour that means
-   "unattended" is the pressure this section is written to avoid. Emphasis is
-   the difference between --ink and --text, which is the same difference the
-   rest of the interface uses to say "read this first". */
-
-/* The number beside the header link. Faint at one and faint at ninety-nine —
-   it never grows louder — and tabular so it does not shift the link as it
-   changes. */
-.notification-count {
-  margin-left: 0.375rem;
-  color: var(--text-faint);
-  font-variant-numeric: tabular-nums;
-}
-
-/* The day a run of rows happened on. It is a heading for navigation's sake and
-   a label to look at, so it keeps the eyebrow's voice and drops the margin a
-   heading would otherwise bring. */
-.notification-day {
-  margin: 0;
-}
-
-/* A day's worth, as hairline rows like every other list on the site. */
-.notification-list {
-  margin: 0.5rem 0 1.5rem;
-  padding: 0;
-  list-style: none;
-}
-
-/* One notification: what happened, optionally the words it was about, and when. */
-.notification-row {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.875rem 0.75rem;
-}
-
-.notification-text {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 0.9375rem;
-  line-height: 1.5;
-}
-
-/* Not yet seen when the page opened. The row is brighter, and that is the
-   whole treatment: no dot, no rule, no background. */
-.notification-new .notification-text {
-  color: var(--ink);
-}
-
-/* The remark being reported to the reader, set apart in the serif so it is
-   never mistaken for the page speaking. */
-.notification-quote {
-  margin: 0;
-  padding-left: 0.75rem;
-  border-left: 1px solid var(--rule-strong);
-  color: var(--text-muted);
-  font-family: var(--font-serif);
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-
-/* ————— Collections: /series/[id] and /list/[id] ————— */
-
-/* A series and a reading list are the same page with different curators, so
-   they take one set of rules — and the shell around them is /library's, whose
-   `.library-page` / `.library-content` these pages reuse rather than restate.
-   What is below is only what a collection has that a shelf does not: a heading
-   that carries a control beside it, and a chapter list. */
-
-/* Title on the left, whatever acts on the whole collection on the right, and
-   the two stacked once there is no room for both. */
-.collection-hero {
-  display: flex;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: 0.75rem 1.5rem;
-}
-
-.collection-heading {
-  flex: 1;
-  min-width: 0;
-}
-
-.collection-heading h1 {
-  margin-top: 0.25rem;
-}
-
-.collection-actions {
-  display: flex;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  margin-left: auto;
-  padding-top: 0.5rem;
-}
-
-/* A curator's or an author's own words about the work, so they are set as
-   prose and held to a comfortable measure rather than to the page's. */
-.collection-note {
-  max-width: 60ch;
-  font-family: var(--font-serif);
-  line-height: 1.65;
-}
-
-.chapter-list {
-  margin: 0.5rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* The run is closed at the bottom: .row draws a hairline above itself, which
-   leaves the last chapter without a floor. */
-.chapter-list > li:last-child {
-  border-bottom: 1px solid var(--rule);
-}
-
-.chapter-row {
-  padding: 0.875rem 0.75rem;
-}
-
-/* The whole row is the link — number, title, the one line about it, and the
-   progress rule under all three. */
-.chapter-link {
-  display: block;
-}
-
-.chapter-link > .eyebrow,
-.chapter-link > .meta {
-  display: block;
-}
-
-.chapter-link > .library-title {
-  margin-top: 0.125rem;
-}
-
-.chapter-link > .meta {
-  margin-top: 0.25rem;
-}
-
-/* Editing a list happens in place, under the heading it changes, so the form
-   needs an edge of its own to sit inside. */
-.list-form {
-  gap: 0.875rem;
-  max-width: 32rem;
-  margin-top: 1rem;
-  padding: 1rem;
-  border: 1px solid var(--rule);
-  background: var(--bg-panel);
-}
-
-/* Up, down and remove: three small controls that wrap under the row's text on
-   a narrow screen rather than squeezing the title. */
-.list-item-tools {
-  flex-wrap: wrap;
-  gap: 0.125rem;
-  justify-content: flex-end;
-}
-
-/* ————————————————————————————————————————————————————————————————
-   The affinity feed: tabs, the "why" line, the row's controls (§3.7)
-   ———————————————————————————————————————————————————————————————— */
-
-/* Three tabs, above the filter bar and distinct from it: the filter bar narrows
-   a feed, this chooses which feed it is. Hairline under the run, and the chosen
-   one carries a 2px marker in --accent — the same interaction colour the rest of
-   the site uses, and the only place a tab differs from a link. */
-.feed-tabs {
-  display: flex;
-  gap: 0;
-  margin-top: 0.25rem;
-  border-bottom: 1px solid var(--rule);
-}
-
-.feed-tab {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding-inline: 0.875rem;
-  color: var(--text-muted);
-  font-size: 0.8125rem;
-  line-height: 1;
-}
-
-.feed-tab:first-child {
-  padding-left: 0;
-}
-
-.feed-tab:hover {
-  color: var(--ink);
-}
-
-.feed-tab.active {
-  box-shadow: inset 0 -2px 0 var(--accent);
-  color: var(--ink);
-}
-
-/* §4.4's "Continue reading" at the head of the feed. It is the reader's own
-   shelf borrowed for three rows, so it borrows the shelf's rows too. */
-.feed-continue {
-  padding-block: 1rem 0.25rem;
-}
-
-.feed-continue .library-list {
-  margin-top: 0.25rem;
-}
-
-/* §3.7's "why am I seeing this". The faintest step on the ramp, under
-   everything else in the row, sharing its line with the row's own controls. */
-.post-why {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.625rem;
-  color: var(--text-faint);
-  font-size: 0.75rem;
-  line-height: 1.4;
-}
-
-/* The controls open from the end of that line and never from the middle of the
-   row, so a reader reaching for them never risks the title. */
-.row-menu {
-  position: relative;
-  margin-left: auto;
-}
-
-.row-menu > summary {
-  display: inline-flex;
-  align-items: center;
-  min-height: 1.75rem;
-  padding-inline: 0.5rem;
-  color: var(--text-faint);
-  cursor: default;
-  letter-spacing: 0.1em;
-  list-style: none;
-}
-
-.row-menu > summary::-webkit-details-marker {
-  display: none;
-}
-
-.row-menu > summary:hover,
-.row-menu[open] > summary {
-  color: var(--ink);
-}
-
-.row-menu-panel {
-  position: absolute;
-  right: 0;
-  z-index: 6;
-  display: flex;
-  flex-direction: column;
-  min-width: 13rem;
-  padding: 0.25rem;
-  border: 1px solid var(--rule-strong);
-  background: var(--bg-panel);
-}
-
-.row-menu-panel button {
-  padding: 0.5rem 0.625rem;
-  border: 0;
-  background: transparent;
-  color: var(--text-muted);
-  font-size: 0.8125rem;
-  text-align: left;
-}
-
-.row-menu-panel button:hover {
-  background: var(--hover);
-  color: var(--ink);
-}
-
-/* §4.4: a page ends, and a reader asks for the next one. Never a spinner at the
-   bottom of an endless column. */
-.feed-more {
-  display: flex;
-  justify-content: center;
-  padding-block: 1.5rem;
-}
-
-/* §3.7's profile, shown back to the reader on /account. Two columns of ordered
-   rows with a hairline fill and no numbers: the order is what ranking uses, and
-   a percentage beside a tag would invite someone to farm their own feed. */
-.taste-grid {
-  display: grid;
-  gap: 1.25rem;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-  margin-top: 0.75rem;
-}
-
-.taste-list {
-  margin-top: 0.375rem;
-  list-style: none;
-}
-
-.taste-list li {
-  padding-block: 0.375rem;
-  border-bottom: 1px solid var(--rule);
-  font-size: 0.875rem;
-}
-
-.taste-list a {
-  color: var(--text);
-}
-
-.taste-list a:hover {
-  color: var(--ink);
-}
-
-.taste-fill {
-  display: block;
-  height: 1px;
-  margin-top: 0.375rem;
-  background: var(--rule);
-}
-
-.taste-fill > span {
-  display: block;
-  height: 1px;
-  background: var(--rule-strong);
-}

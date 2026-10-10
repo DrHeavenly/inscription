@@ -20,7 +20,7 @@ export default async function LoginPage({
         <Brand />
         <div>
           <span className="eyebrow">Write in private. Publish with purpose.</span>
-          <h1>A place for words that need more room.</h1>
+          <h1>A place for words that need <em>more room.</em></h1>
           <p>Draft without distraction, share when it feels ready, and meet readers who still read closely.</p>
         </div>
         <small>Stories, essays, journals, serials, and everything between.</small>

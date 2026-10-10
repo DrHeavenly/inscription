@@ -1,14 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BookmarkButton } from "@/components/bookmark-button";
-import { Brand } from "@/components/brand";
-import { NotificationCount } from "@/components/notification-count";
 import { currentUser } from "@/lib/auth";
 import { now } from "@/lib/db";
 import { plural, readingMinutes, relativeTime } from "@/lib/format";
 import { bookmarks, continueReading } from "@/lib/library";
 import { listsByOwner } from "@/lib/lists";
 import { LibraryRow } from "./row";
+import { SiteHeader } from "@/components/site-header";
 
 export default async function LibraryPage() {
   const me = await currentUser();
@@ -24,15 +23,7 @@ export default async function LibraryPage() {
 
   return (
     <main className="library-page">
-      <header className="search-header">
-        <Brand />
-        <nav className="page-links" aria-label="Primary">
-          <Link href="/">Feed</Link>
-          <NotificationCount userId={me.id} />
-          <Link href="/write">Write</Link>
-          <Link href="/library/history">History</Link>
-        </nav>
-      </header>
+      <SiteHeader current="library"><Link href="/library/history" className="masthead-link">History</Link></SiteHeader>
 
       <section className="library-content" id="main">
         <span className="eyebrow">Your library</span>

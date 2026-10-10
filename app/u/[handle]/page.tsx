@@ -7,7 +7,7 @@ import { REACTIONS, commaNumber, plural, relativeTime } from "@/lib/format";
 import { PostEntry } from "@/components/post-entry";
 import { FollowButton, PublishButton } from "@/components/profile-actions";
 import { BlockButton, MuteButton, ReportButton } from "@/components/safety-controls";
-import { Brand } from "@/components/brand";
+import { SiteHeader } from "@/components/site-header";
 import { blockedBetween, commentScope, isBlocking, isMuted, postScope } from "@/lib/visibility";
 import { listsByOwner } from "@/lib/lists";
 import { seriesByAuthor } from "@/lib/series";
@@ -174,23 +174,9 @@ export default async function ProfilePage({
 
   return (
     <div className="profile-page">
-      <div className="chrome hstack app-topbar">
-        <Brand back />
-        <div className="hstack" style={{ marginLeft: "auto" }}>
-          <Link href="/search" className="ghost">Search</Link>
-          {isMe && (
-            <>
-              <Link href="/write" className="ghost">
-                Text editor
-              </Link>
-              <Link href="/account" className="ghost">
-                Account
-              </Link>
-              <PublishButton series={seriesOptions} />
-            </>
-          )}
-        </div>
-      </div>
+      <SiteHeader current={isMe ? "profile" : "none"}>
+        {isMe && <PublishButton series={seriesOptions} />}
+      </SiteHeader>
 
       <div className="profile-content" id="main">
         <div className="profile-hero">
@@ -203,6 +189,16 @@ export default async function ProfilePage({
               {commaNumber(stats.pieces)} pieces
             </div>
           </div>
+          {isMe && (
+            <div className="hstack" style={{ marginLeft: "auto" }}>
+              <Link href="/write" className="chip">
+                Text editor
+              </Link>
+              <Link href="/account" className="chip">
+                Account
+              </Link>
+            </div>
+          )}
           {!isMe && (
             <div style={{ marginLeft: "auto" }}>
               <FollowButton

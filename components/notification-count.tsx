@@ -15,14 +15,23 @@ import { unreadCount } from "@/lib/notifications";
  * The ceiling at 99 is not a milestone. It stops four digits reflowing the
  * chrome, and no reader has ever needed the exact size of a backlog.
  */
-export async function NotificationCount({ userId }: { userId: string }) {
+export async function NotificationCount({
+  userId,
+  label = "Notifications",
+  className,
+}: {
+  userId: string;
+  label?: string;
+  className?: string;
+}) {
   const unread = await unreadCount(userId);
   return (
     <Link
       href="/notifications"
-      aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
+      className={className}
+      aria-label={unread ? `${label}, ${unread} unread` : label}
     >
-      Notifications
+      {label}
       {unread > 0 && (
         <span className="notification-count" aria-hidden="true">
           {unread > 99 ? "99+" : unread}

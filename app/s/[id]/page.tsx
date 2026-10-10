@@ -21,7 +21,7 @@ import { CommentForm, CommentThread } from "@/components/comments";
 import { ChaptersMenu } from "@/components/chapters-menu";
 import { ReadingBeacon } from "@/components/reading-beacon";
 import { BookmarkButton } from "@/components/bookmark-button";
-import { Brand } from "@/components/brand";
+import { SiteHeader } from "@/components/site-header";
 import { ContentWarning, WarningVeil } from "@/components/content-warning";
 import { MuteButton, ReportButton } from "@/components/safety-controls";
 import { blockedBetween, isMuted } from "@/lib/visibility";
@@ -91,23 +91,20 @@ export default async function StoryPage({ params }: { params: Promise<{ id: stri
           containing block for anything fixed inside it and clip the rule to the
           height of the header. */}
       <div className="reading-progress" aria-hidden="true" />
-      <div className="chrome hstack app-topbar">
-        <Brand back />
-        <div className="hstack" style={{ marginLeft: "auto" }}>
-          <Link href="/search" className="ghost">Search</Link>
-          {chapters.length > 1 && <ChaptersMenu chapters={chapters} currentId={post.id} />}
-          {me?.id === post.author_id && (
-            <Link href={`/s/${post.id}/settings`} className="ghost">
-              Post settings
-            </Link>
-          )}
-          <ReaderControls />
-        </div>
-      </div>
+      <SiteHeader current="read" back>
+        {chapters.length > 1 && <ChaptersMenu chapters={chapters} currentId={post.id} />}
+        {me?.id === post.author_id && (
+          <Link href={`/s/${post.id}/settings`} className="masthead-link">
+            Post settings
+          </Link>
+        )}
+        <ReaderControls />
+      </SiteHeader>
 
       <div className="story-layout" id="main">
         <ReaderMeasure>
-          <article className="plate story-article" id={ARTICLE_ID}>
+          <article className="story-article" id={ARTICLE_ID}>
+            <header className="story-head">
             {post.series_title && (
               <div className="eyebrow story-series">
                 {post.part_no ? `Chapter ${post.part_no}` : "Part"}
@@ -131,15 +128,15 @@ export default async function StoryPage({ params }: { params: Promise<{ id: stri
                 centred title, where a fade anchored at one end reads crooked. */}
             <hr className="rule-center" aria-hidden="true" />
             <div className="story-byline">
-              <div className="avatar" />
-              <div>
-                <Link href={`/u/${post.handle}`}>{post.handle}</Link>
-                {post.published_at
-                  ? ` · published ${absoluteDate(post.published_at)}`
-                  : " · unpublished draft"}
+              <span className="story-by">
+                by <Link href={`/u/${post.handle}`}>{post.handle}</Link>
+              </span>
+              <span className="story-facts">
+                {post.published_at ? absoluteDate(post.published_at) : "Unpublished draft"}
                 {` · ${commaNumber(post.word_count)} words · ${readingMinutes(post.word_count)} min`}
-              </div>
+              </span>
             </div>
+            </header>
 
             {/* Renders nothing but the tracker unless the reader has been here
                 before and stopped part way. The offer belongs above the prose,

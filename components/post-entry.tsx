@@ -14,6 +14,7 @@ export function PostEntry({
   bookmarked,
   reason,
   menu,
+  index,
 }: {
   post: PostRow;
   tags: string[];
@@ -33,6 +34,9 @@ export function PostEntry({
       interested. Passed in rather than drawn here, because the row is rendered
       on four surfaces and only the feed has a profile to teach. */
   menu?: ReactNode;
+  /** Position in a stream, printed as a folio in the margin. Only the feed has
+      an order worth numbering; a profile's list is just a list. */
+  index?: number;
 }) {
   const when = post.published_at ? relativeTime(post.published_at, now) : "draft";
   const seriesBit =
@@ -43,11 +47,20 @@ export function PostEntry({
       : "";
 
   return (
-    <article className="row post-row">
+    <article className={`row post-row${index ? " has-folio" : ""}`}>
+      {index !== undefined && (
+        <span className="post-folio" aria-hidden="true">
+          {String(index).padStart(2, "0")}
+        </span>
+      )}
       <div className="post-author-line">
-        <span className="avatar avatar-small" />
+        {post.genre && (
+          <Link href={`/?genre=${encodeURIComponent(post.genre)}`} className="post-kicker">
+            {post.genre}
+          </Link>
+        )}
         <Link href={`/u/${post.handle}`}>{post.handle}</Link>
-        <span>·</span>
+        <span aria-hidden="true">·</span>
         {/* Work in progress is the one state --ember exists for, and a piece
             that is not published is the only unfinished thing in a stream. */}
         <span className={post.published_at ? undefined : "draft-mark"}>{when}</span>
@@ -69,14 +82,9 @@ export function PostEntry({
       {seriesBit && <div className="post-series">{seriesBit.replace(/ · $/, "")}</div>}
       <p className="serif clamp2 post-excerpt">{excerpt(post.body)}</p>
       <div className="post-footer">
-        {post.genre && (
-          <Link href={`/?genre=${encodeURIComponent(post.genre)}`} className="eyebrow tap">
-            {post.genre}
-          </Link>
-        )}
         {tags.map((t) => (
-          <Link key={t} href={`/?tag=${encodeURIComponent(t)}`} className="eyebrow tap">
-            {t}
+          <Link key={t} href={`/?tag=${encodeURIComponent(t)}`} className="post-tag tap">
+            #{t}
           </Link>
         ))}
         {/* Ahead of the stats rather than after them: the stats take the whole
