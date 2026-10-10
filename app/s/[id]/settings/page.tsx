@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SiteHeader } from "@/components/site-header";
 import { notFound, redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { postById } from "@/lib/posts";
@@ -15,11 +16,10 @@ export default async function PostSettingsPage({ params }: { params: Promise<{ i
 
   return (
     <div className="story-page">
-      <div className="chrome hstack app-topbar">
-        <Link href={`/s/${post.id}`} className="ghost">
-          ← {post.title}
-        </Link>
-      </div>
+      <SiteHeader current="read" />
+      <nav className="crumb-bar" aria-label="Breadcrumb">
+        <Link href={`/s/${post.id}`}>← {post.title}</Link>
+      </nav>
       {/* The settings column and its heading are the account page's, because a
           settings page is a settings page whichever record it edits. */}
       <div className="account-content" id="main">

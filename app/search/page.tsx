@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Brand } from "@/components/brand";
 import { PostEntry } from "@/components/post-entry";
 import { SearchForm } from "@/components/search-form";
 import { CommentHitRow, PostHit } from "@/components/search-hit";
@@ -7,6 +6,7 @@ import { bookmarkedIds, discover, tagsForMany } from "@/lib/posts";
 import { searchComments, searchPosts } from "@/lib/search";
 import { currentUser } from "@/lib/auth";
 import { now } from "@/lib/db";
+import { SiteHeader } from "@/components/site-header";
 
 /**
  * Two searches, deliberately, because readers arrive with two different
@@ -51,13 +51,7 @@ export default async function SearchPage({
 
   return (
     <main className="search-page">
-      <header className="search-header">
-        <Brand />
-        <nav className="page-links" aria-label="Primary">
-          <Link href="/">Feed</Link>
-          <Link href="/write">Write</Link>
-        </nav>
-      </header>
+      <SiteHeader current="search" />
       <section className="search-content" id="main">
         <span className="eyebrow">Discover writing</span>
         <h1 className="serif">Find a thread to follow.</h1>

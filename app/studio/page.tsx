@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Brand } from "@/components/brand";
 import { currentUser } from "@/lib/auth";
 import { absoluteDate, commaNumber, plural } from "@/lib/format";
 import { reactionBreakdown, studioPosts, studioTotals } from "@/lib/studio";
 import { REACTIONS } from "@/lib/format";
+import { SiteHeader } from "@/components/site-header";
 
 export const metadata = { title: "Studio" };
 
@@ -33,15 +33,7 @@ export default async function StudioPage() {
 
   return (
     <main className="studio-page">
-      <header className="search-header">
-        <Brand />
-        <nav className="page-links" aria-label="Primary">
-          <Link href="/">Feed</Link>
-          <Link href="/write">Write</Link>
-          <Link href={`/u/${me.handle}`}>Profile</Link>
-          {me.is_moderator ? <Link href="/studio/moderation">Moderation</Link> : null}
-        </nav>
-      </header>
+      <SiteHeader current="studio">{me.is_moderator ? <Link href="/studio/moderation" className="masthead-link">Moderation</Link> : null}</SiteHeader>
 
       <section className="studio-content" id="main">
         <span className="eyebrow">Your studio</span>

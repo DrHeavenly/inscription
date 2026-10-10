@@ -1,12 +1,11 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Brand } from "@/components/brand";
 import { MuteButton } from "@/components/safety-controls";
 import { PostEntry } from "@/components/post-entry";
 import { currentUser } from "@/lib/auth";
 import { now } from "@/lib/db";
 import { bookmarkedIds, feed, tagsForMany } from "@/lib/posts";
 import { isMuted } from "@/lib/visibility";
+import { SiteHeader } from "@/components/site-header";
 
 export async function generateMetadata({ params }: { params: Promise<{ tag: string }> }) {
   const { tag } = await params;
@@ -42,14 +41,7 @@ export default async function TagPage({ params }: { params: Promise<{ tag: strin
 
   return (
     <main className="search-page">
-      <header className="search-header">
-        <Brand />
-        <nav className="page-links" aria-label="Primary">
-          <Link href="/">Feed</Link>
-          <Link href="/explore">Explore</Link>
-          <Link href="/search">Search</Link>
-        </nav>
-      </header>
+      <SiteHeader current="explore" />
 
       <section className="search-content" id="main">
         <span className="eyebrow">Tag</span>

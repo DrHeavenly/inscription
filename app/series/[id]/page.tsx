@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Brand } from "@/components/brand";
 import { MuteButton } from "@/components/safety-controls";
 import { currentUser } from "@/lib/auth";
 import { now } from "@/lib/db";
@@ -8,6 +7,7 @@ import { absoluteDate, commaNumber, plural, readingMinutes, relativeTime } from 
 import { isFollowingSeries, seriesById, seriesParts } from "@/lib/series";
 import { blockedBetween, isMuted } from "@/lib/visibility";
 import { FollowSeriesButton } from "./follow-series";
+import { SiteHeader } from "@/components/site-header";
 
 /**
  * A series as a place rather than a label on a post (§2.3).
@@ -50,14 +50,7 @@ export default async function SeriesPage({ params }: { params: Promise<{ id: str
 
   return (
     <main className="library-page">
-      <header className="search-header">
-        <Brand back />
-        <nav className="page-links" aria-label="Primary">
-          <Link href="/">Feed</Link>
-          <Link href="/search">Search</Link>
-          <Link href={`/u/${series.handle}`}>{series.handle}</Link>
-        </nav>
-      </header>
+      <SiteHeader current="read" back />
 
       <div className="library-content" id="main">
         <div className="collection-hero">

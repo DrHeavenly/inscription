@@ -1,12 +1,11 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Brand } from "@/components/brand";
 import { currentUser } from "@/lib/auth";
 import { now } from "@/lib/db";
 import { plural, relativeTime } from "@/lib/format";
 import { historyCount, readingHistory } from "@/lib/library";
 import { LibraryRow } from "../row";
 import { ClearHistory } from "./clear-history";
+import { SiteHeader } from "@/components/site-header";
 
 const LIMIT = 200;
 
@@ -29,13 +28,7 @@ export default async function HistoryPage() {
 
   return (
     <main className="library-page">
-      <header className="search-header">
-        <Brand />
-        <nav className="page-links" aria-label="Primary">
-          <Link href="/library">Library</Link>
-          <Link href="/">Feed</Link>
-        </nav>
-      </header>
+      <SiteHeader current="library" />
 
       <section className="library-content" id="main">
         <span className="eyebrow">Reading history</span>

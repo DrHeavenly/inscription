@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Brand } from "@/components/brand";
 import { LibraryRow } from "@/app/library/row";
 import { currentUser } from "@/lib/auth";
 import { now } from "@/lib/db";
@@ -9,6 +8,7 @@ import { canSeeList, listById, listItems, type ListItem } from "@/lib/lists";
 import { discover, postById, type PostRow } from "@/lib/posts";
 import { blockedBetween } from "@/lib/visibility";
 import { AddToListButton, ItemTools, ListSettings } from "./list-controls";
+import { SiteHeader } from "@/components/site-header";
 
 /**
  * A reading list (§2.2): the reader's counterpart to a series, at a URL that is
@@ -65,14 +65,7 @@ export default async function ListPage({
 
   return (
     <main className="library-page">
-      <header className="search-header">
-        <Brand back />
-        <nav className="page-links" aria-label="Primary">
-          <Link href="/">Feed</Link>
-          <Link href={`/u/${list.handle}`}>{list.handle}</Link>
-          {isOwner && <Link href="/library">Library</Link>}
-        </nav>
-      </header>
+      <SiteHeader current="read" back />
 
       <div className="library-content" id="main">
         <div className="collection-hero">

@@ -10,7 +10,7 @@ export function AuthorNote({ note }: { note: string }) {
     // It was a rounded, tinted card sitting on top of the piece. It is a plate
     // now, which on this page means one hairline and nothing else: the note is
     // beside the story rather than above it.
-    <div className="plate" style={{ padding: "0.875rem 1rem", marginBottom: "2rem" }}>
+    <div className="plate author-note">
       <button
         className="hstack"
         onClick={() => setOpen((o) => !o)}

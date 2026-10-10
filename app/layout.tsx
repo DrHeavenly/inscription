@@ -1,22 +1,42 @@
 import type { Metadata } from "next";
-import { Source_Serif_4, Inter } from "next/font/google";
+import { Instrument_Sans, Instrument_Serif, Newsreader, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { PrefsProvider, THEME_SCRIPT } from "./prefs";
 import { Shortcuts } from "@/components/shortcuts";
 
-// Both faces are self-hosted at build time, so there is no runtime request and
-// no layout shift. Prose is set in the serif and the interface in the sans.
-const serif = Source_Serif_4({
+// Four faces, each with one job, all self-hosted at build time so there is no
+// runtime request and no layout shift. Newsreader is the prose: a text serif with
+// an optical-size axis, drawn for long reading on screens. Instrument Serif is
+// display only — titles and the masthead — and is never set below 1.5rem, where
+// its hairlines would start to break up. Instrument Sans is the interface, and
+// Plex Mono is the index voice: folios, counts and small labels.
+const serif = Newsreader({
   subsets: ["latin"],
   style: ["normal", "italic"],
+  axes: ["opsz"],
   display: "swap",
   variable: "--font-serif-face",
 });
 
-const sans = Inter({
+const display = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  display: "swap",
+  variable: "--font-display-face",
+});
+
+const sans = Instrument_Sans({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-sans-face",
+});
+
+const mono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
+  variable: "--font-mono-face",
 });
 
 export const metadata: Metadata = {
@@ -31,8 +51,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      data-theme="dusk"
-      className={`${serif.variable} ${sans.variable}`}
+      data-theme="paper"
+      className={`${serif.variable} ${display.variable} ${sans.variable} ${mono.variable}`}
       suppressHydrationWarning
     >
       <head>

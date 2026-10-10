@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SiteHeader } from "@/components/site-header";
 import { notFound } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { commentTree, postById } from "@/lib/posts";
@@ -22,11 +23,10 @@ export default async function CommentsPage({ params }: { params: Promise<{ id: s
 
   return (
     <div className="comments-page">
-      <div className="chrome hstack app-topbar">
-        <Link href={`/s/${post.id}`} className="ghost">
-          ← {post.title}
-        </Link>
-      </div>
+      <SiteHeader current="read" />
+      <nav className="crumb-bar" aria-label="Breadcrumb">
+        <Link href={`/s/${post.id}`}>← {post.title}</Link>
+      </nav>
 
       <div className="comments-content" id="main">
         <div className="comments-title">{post.title}</div>

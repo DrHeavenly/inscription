@@ -1,8 +1,7 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Brand } from "@/components/brand";
 import { currentUser } from "@/lib/auth";
 import { CreateListForm } from "../[id]/list-controls";
+import { SiteHeader } from "@/components/site-header";
 
 /**
  * Where a reading list starts.
@@ -17,13 +16,7 @@ export default async function NewListPage() {
 
   return (
     <main className="library-page">
-      <header className="search-header">
-        <Brand back />
-        <nav className="page-links" aria-label="Primary">
-          <Link href="/library">Library</Link>
-          <Link href={`/u/${me.handle}`}>Profile</Link>
-        </nav>
-      </header>
+      <SiteHeader current="library" back />
 
       <div className="library-content" id="main">
         <span className="eyebrow">Reading list</span>

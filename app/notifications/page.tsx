@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Brand } from "@/components/brand";
 import { markNotificationsRead } from "@/app/actions";
 import { currentUser } from "@/lib/auth";
 import { now } from "@/lib/db";
 import { absoluteDate, relativeTime } from "@/lib/format";
 import { notificationsFor, type NotificationRow } from "@/lib/notifications";
+import { SiteHeader } from "@/components/site-header";
 
 /**
  * §2.4's page: a hairline list, grouped by day, newest first.
@@ -55,14 +55,7 @@ export default async function NotificationsPage() {
 
   return (
     <main className="account-page">
-      <header className="search-header">
-        <Brand />
-        <nav className="page-links" aria-label="Primary">
-          <Link href="/">Feed</Link>
-          <Link href="/library">Library</Link>
-          <Link href="/write">Write</Link>
-        </nav>
-      </header>
+      <SiteHeader current="notifications" />
 
       <section className="account-content" id="main">
         <span className="eyebrow">Notifications</span>

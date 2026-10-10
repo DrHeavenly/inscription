@@ -112,9 +112,10 @@ export function FeedStream({
 
   return (
     <>
-      {visible.map((item) => (
+      {visible.map((item, i) => (
         <PostEntry
           key={item.post.id}
+          index={i + 1}
           post={item.post}
           tags={item.tags}
           now={now}

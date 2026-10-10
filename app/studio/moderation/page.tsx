@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Brand } from "@/components/brand";
 import { currentUser } from "@/lib/auth";
 import { all, now } from "@/lib/db";
 import { REPORT_REASONS, relativeTime } from "@/lib/format";
 import { ResolveControls } from "./actions-panel";
+import { SiteHeader } from "@/components/site-header";
 
 /**
  * §2.5's report queue.
@@ -71,13 +71,7 @@ export default async function ModerationPage() {
 
   return (
     <main className="account-page">
-      <header className="search-header">
-        <Brand />
-        <nav className="page-links" aria-label="Primary">
-          <Link href="/">Feed</Link>
-          <Link href="/account">Account</Link>
-        </nav>
-      </header>
+      <SiteHeader current="studio"><Link href="/studio" className="masthead-link">Studio</Link></SiteHeader>
       <section className="account-content" id="main">
         <span className="eyebrow">Moderation</span>
         <h1 className="serif">What people have asked us to look at.</h1>
