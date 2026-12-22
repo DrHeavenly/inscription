@@ -1,113 +1,43 @@
 # Inscription
 
-A social writing platform with a focused text editor, long-form reading,
-publishing, series, reactions, follows, threaded comments with mentions,
-notifications, reader-curated reading lists, and a private library of
-bookmarks, reading progress and reading history. Content warnings, reporting,
-blocking and muting are built in.
+A social platform for long-form writing: a proper text editor on one side, a calm place to read on the other.
 
-The feed has three tabs. `For you` is ranked from what a reader reads, finishes,
-saves and replies to, and every row on it carries a line saying why it is there.
-`Following` and `Latest` are chronological and are never ranked. `/account`
-shows the reader the profile the ranking is built from, with a button that
-erases it.
+**[Visit the site](https://inscription-social.vercel.app)**
 
-## Local development
+![The Inscription feed](docs/images/feed.png)
+
+## What it does
+
+- **Writing:** a document tree with notes and `[[links]]`, page formats, revisions, scheduled publishing, and series
+- **Reading:** themes and type controls, saved progress, bookmarks, reading lists, and full-text search
+- **Community:** threaded comments with mentions, reactions, follows and notifications
+- **Safety:** content warnings, blocking, muting, reports and a moderation queue
+
+![The editor, with a novel's outline on the left](docs/images/editor.png)
+
+## Engineering notes
+
+- **A feed that explains itself.** Every ranked row says why it is there, and readers can see or erase the profile behind it. The ranking in `lib/rank.ts` is a pure function with no database, clock or randomness, so its rules can be tested exactly.
+- **One definition of who can see what.** Blocks, mutes, drafts and unlisted posts are decided in `lib/visibility.ts`. A test fails if a content query skips it without saying why.
+- **Real browser tests.** 905 unit and integration tests, plus Playwright checks for console errors, 320px layouts, reduced motion and accessibility on the production build.
+
+Built with Next.js, React and TypeScript, on libSQL (SQLite locally, Turso in production).
+
+## Run it
 
 ```bash
 npm install
-npm run seed
-npm run dev
+npm run seed    # sample writers and stories
+npm run dev     # http://localhost:3000
 ```
 
-Open <http://localhost:3000>. Seeded handles use password `writeslowly`.
-`npm run reset` replaces local data with the examples.
-
-## Checks
+Sign in locally as `mirevale` with the password `writeslowly`. `npm run reset` restores the sample data.
 
 ```bash
-npm run gate   # typecheck + lint + test + build + e2e + a11y
+npm run gate    # typecheck, lint, tests, build, browser and accessibility checks
 ```
 
-The browser tiers run against the production build on their own seeded database
-(`data/e2e.db`), never the one development uses — the suite signs in repeatedly
-and the rate limiter is real, so sharing a database locked the developer out.
-They use the Chrome already installed; set `CI=1` to use Playwright's pinned
-build instead.
-
-## Schema changes
-
-Migrations are forward-only and numbered. Add `migrations/NNNN_name.sql`, never
-edit one that has landed, and never write a column in the same deploy that adds
-it. `lib/migrate.ts` applies pending files on the first database call of a
-process; `npm run migrate:status` reports where a database stands.
-
-## Production
-
-Vercel requires `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`, with Preview and
-Production pointed at **separate** databases. Local development uses the
-gitignored `data/inscription.db`; leave both variables unset locally, because
-`lib/db.ts` prefers the remote URL whenever it is set and Next loads
-`.env.local` for `dev`, `build` and `start`. `npm run migrate` prints the
-database it is about to touch, and marks a remote one.
-
-## Scheduled work
-
-Every mutation is a Server Action. The three exceptions are HTTP endpoints only
-because a scheduler and a monitor have no session to act under:
-
-- `GET /api/cron/affinity` — daily, declared in `vercel.json`.
-  It recomputes `post_stats` for the pieces touched since its last run, brings
-  each reader's affinity and profile up to the last closed hour, and prunes
-  reading events past 180 days and feed dedup past 24 hours. It requires
-  `Authorization: Bearer $CRON_SECRET` and answers 401 without it, 503 when the
-  deployment has no secret configured.
-- `GET /api/cron/publish` — daily, declared in `vercel.json`. It publishes drafts whose
-  `publish_at` has passed, indexes them for search, and tells the author and
-  their followers. Guarded on the same conditions it selected on, so two
-  overlapping runs publish and announce a piece once. Same secret, same answers.
-- `GET /api/health` — public. Database ping latency and the deployed commit,
-  and nothing else.
-
-The affinity job is incremental: each reader carries a `last_processed_at`
-watermark and only the hours that have closed since it are folded in. Running
-the route twice inside one hour is safe and does nothing the first run did.
-
-**Cadence, and a plan limit.** Vercel's Hobby plan runs a cron at most once a
-day, so `vercel.json` declares both jobs daily. That is below what the product
-wants — §3.6 asks for an affinity refresh every fifteen minutes, and a piece
-scheduled for 09:00 should not wait for tomorrow's sweep — but it is the most
-Hobby allows, and it needs no setup beyond `CRON_SECRET` on the deployment.
-
-A GitHub Actions workflow used to call the same two endpoints every fifteen
-minutes; it was removed because it needs repository secrets that were never set
-and failed noisily without them. Both routes are idempotent, so any external
-scheduler can hit them on top of Vercel's without doubling work. On a Pro plan,
-put the real schedules directly in `vercel.json`.
-
-Until one of those is running: `post_stats` and every reader's affinity are only
-as fresh as the last sweep, and a scheduled piece publishes at the next sweep
-rather than at its own minute.
-
-## Backup and restore
-
-Take a backup before any migration reaches production:
-
-```bash
-TURSO_DATABASE_URL=… TURSO_AUTH_TOKEN=… npm run backup
-```
-
-It writes plain SQL — schema, then rows, then indexes — to
-`data/backups/remote-<timestamp>.sql`. Restore it anywhere:
-
-```bash
-npm run backup -- --restore data/backups/remote-….sql --into file:data/check.db
-```
-
-Restore replays with foreign keys disabled and then runs `PRAGMA
-foreign_key_check`, so a restore that reports violations has genuinely failed
-rather than quietly half-succeeded. Verify a backup by restoring it to a scratch
-file and comparing row counts against the source before trusting it.
+The browser tests use your installed Chrome and their own database. Migrations, scheduled jobs and backups are covered in [docs/operations.md](docs/operations.md).
 
 ## Code map
 
@@ -147,5 +77,3 @@ file and comparing row counts against the source before trusting it.
 - `test/`: unit and integration suites
 - `test/e2e/`: Playwright — console cleanliness, 320px, reduced motion, axe
 - `scripts/seed.ts`: example content
-
-See `AGENTS.md` before making changes.

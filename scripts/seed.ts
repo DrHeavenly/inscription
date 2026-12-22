@@ -1,10 +1,13 @@
 /**
  * Demo content so a fresh clone has something to read.
  * Run with `npm run seed` (or `npm run reset` to start over).
- * Every seeded account uses the password below.
+ *
+ * Every seeded account shares one password. Locally it is the published default
+ * below; against a remote database it must come from SEED_PASSWORD, because a
+ * password printed in the repo would let anyone sign in to a public deployment.
  */
 import { scryptSync, randomBytes } from "node:crypto";
-import { db, run, uid, now } from "../lib/db.ts";
+import { connectionUrl, db, run, uid, now } from "../lib/db.ts";
 import { countWords } from "../lib/format.ts";
 
 // Same scheme as lib/auth.ts, inlined so this script stays free of Next imports.
@@ -13,7 +16,13 @@ function hashPassword(password: string): string {
   return `${salt}:${scryptSync(password, salt, 64).toString("hex")}`;
 }
 
-const PASSWORD = "writeslowly";
+const LOCAL_PASSWORD = "writeslowly";
+const remote = !connectionUrl().url.startsWith("file:");
+if (remote && !process.env.SEED_PASSWORD) {
+  console.error("Refusing to seed a remote database with the published password. Set SEED_PASSWORD.");
+  process.exit(1);
+}
+const PASSWORD = process.env.SEED_PASSWORD || LOCAL_PASSWORD;
 const DAY = 86_400_000;
 
 const database = await db();
@@ -300,4 +309,4 @@ await doc("Cut paragraphs",
   "From [[Chapter 4 · The Crust Will Hold]] — the moment where Ilya notices her own voice. Cut deliberately; the reader gets there first.", 2, 1);
 
 console.log(`Seeded ${users.length} writers, ${posts.length} pieces, and one working project.`);
-console.log(`Sign in as any handle (mirevale, tovey, …) with the password: ${PASSWORD}`);
+console.log(`Sign in as any handle (mirevale, tovey, …) with ${process.env.SEED_PASSWORD ? "SEED_PASSWORD" : `the password: ${PASSWORD}`}`);

@@ -151,8 +151,8 @@ engagement rate and no best-time-to-post: a number that describes what happened
 is craft, and a number that tells a writer what to do next changes what they
 write.
 
-Scheduled publishing is `posts.publish_at` plus `/api/cron/publish` every five
-minutes. Only a draft may carry a time. The flip sets `visibility` and
+Scheduled publishing is `posts.publish_at` plus `/api/cron/publish`, run
+daily. Only a draft may carry a time. The flip sets `visibility` and
 `published_at` together — a public row with a null `published_at` is invisible
 to every list in the app — and is guarded on the same conditions it selected on,
 so two overlapping runs cannot publish or announce one piece twice.
